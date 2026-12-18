@@ -1,169 +1,145 @@
 <!-- markdownlint-disable MD033 MD041 MD045 MD026 -->
 <p align="center" dir="auto">
-    <img width="128" height="128" src="https://s2.loli.net/2025/03/10/GSsjOcHqdtBkyu9.png" alt="Logo逃走啦~"/>
+    <img width="128" height="128" src="https://s2.loli.net/2025/03/10/GSsjOcHqdtBkyu9.png" alt="OsynicOsuapi logo"/>
 </p>
 
-<h1 align="center" tabindex="-1" class="heading-element" dir="auto">OsynicOsuapi</h1>
+<h1 align="center">OsynicOsuapi</h1>
 
 <p align="center">
-  <a href="https://www.rust-lang.org/" target="_blank"><img src="https://img.shields.io/badge/Rust-1.85%2B-blue"/></a>
-  <a href="https://crates.io/crates/osynic_osuapi" target="_blank"><img src="https://img.shields.io/crates/v/osynic_osuapi"/></a>
-  <a href="https://docs.rs/osynic_osuapi" target="_blank"><img src="https://img.shields.io/docsrs/osynic_osuapi/0.1.11"/></a>
-  <a href="https://www.npmjs.com/package/@osynicite/osynic-osuapi" target="_blank"><img src="https://img.shields.io/npm/v/@osynicite/osynic-osuapi"/></a>
-  <a href="https://www.npmjs.com/package/@osynicite/osynic-osuapi" target="_blank"><img src="https://img.shields.io/npm/dm/@osynicite/osynic-osuapi"/></a>
-  <a href="https://hakochest.github.io/osynic-osuapi/" target="_blank"><img src="https://img.shields.io/badge/Typedoc-Documentation-blue"/></a>
-  <a href="https://osynic-osuapi.deno.dev" target="_blank"><img src="https://img.shields.io/badge/Deno-white?logo=deno&logoColor=black"/></a>
-  <a href="https://github.com/osynicite/osynic_osuapi" target="_blank"><img src="https://img.shields.io/badge/License-MIT-green.svg"/></a>
-  <a href="https://discord.gg/DRnZSES3BC" target="_blank"><img src="https://img.shields.io/badge/chat-discord-7289da.svg"/></a>
-  <a href="https://github.com/osynicite" target="_blank"><img src="https://img.shields.io/badge/buy%20me-a%20coffee-orange.svg?style=flat-square"/></a>
+  <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-1.85%2B-blue" alt="Rust 1.85+"/></a>
+  <a href="https://crates.io/crates/osynic_osuapi"><img src="https://img.shields.io/crates/v/osynic_osuapi" alt="crates.io"/></a>
+  <a href="https://docs.rs/osynic_osuapi"><img src="https://img.shields.io/docsrs/osynic_osuapi" alt="docs.rs"/></a>
+  <a href="https://www.npmjs.com/package/@osynicite/osynic-osuapi"><img src="https://img.shields.io/npm/v/@osynicite/osynic-osuapi" alt="npm"/></a>
+  <a href="https://github.com/Osynicite/osynic_osuapi/blob/master/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT license"/></a>
 </p>
 
 <p align="center">
-    🚀 高性能 · 🏗️ 结构优良 · 🔧 易于扩展<br/>
-    功能完整的 Rust osu! API 客户端库，支持 WASM 和 Native 环境
+  面向 osu! API v1 / v2 的 Rust 客户端，提供 native（<code>reqwest</code>）与 WebAssembly（<code>gloo-net</code>）两种传输实现。
 </p>
 
 <p align="center">
-  <a href="README.md">🇨🇳 中文</a> ·
-  <a href="README_EN.md">🇺🇸 English</a>
+  <a href="README.md">中文</a> · <a href="README_EN.md">English</a> · <a href="wasm/README.md">WASM 绑定</a> · <a href="CONTRIBUTING.md">贡献指南</a> · <a href="AGENTS.md">Agent 指引</a>
 </p>
 
 <hr />
 
-# 📚 目录
+## 目录
 
-- [📄 OSU!API 官方文档](#-osuapi-官方文档)
-- [🧻 API体验网站](#-api体验网站)
-- [✨ 特性](#-特性)
-- [🚀 快速开始](#-快速开始)
-- [🍕 API检查表](#-api检查表)
-- [❤️ 鸣谢](#️-鸣谢)
-- [⚠️ 特别注意](#️-特别注意)
-- [🤝 贡献指南](#-贡献指南)
-- [📜 开源协议](#-开源协议)
+- [概述](#概述)
+- [支持矩阵](#支持矩阵)
+- [安装](#安装)
+- [Rust 用法](#rust-用法)
+- [WASM 用法](#wasm-用法)
+- [特性开关](#特性开关)
+- [开发与验证](#开发与验证)
+- [已知限制](#已知限制)
+- [协议与致谢](#协议与致谢)
 
-# 📄 OSU!API 官方文档
+## 概述
 
-- [V1文档](https://github.com/ppy/osu-api/wiki)
-- [V2文档](https://osu.ppy.sh/docs/index.html)
+`osynic_osuapi` 是 osu! API 的 Rust 客户端库：
 
-# 🧻 [API体验网站](https://osynic-osuapi.deno.dev/)
+- 为 API v1 和 v2 提供类型化的请求参数构建器与响应模型；
+- 同一组接口 trait 有两套传输实现：`reqwest`（native，特性 `not-wasm`）与
+  `gloo-net`（浏览器/WASM，特性 `wasm`）；
+- 可选的 `tsify` TypeScript 类型与 `wasm-bindgen` 包装类（特性 `export`），供 JavaScript 使用。
 
-[![OSUAPIV1CN.png](https://s2.loli.net/2025/11/05/ahR96WKd5u1UrVy.png)](https://osynic-osuapi.deno.dev/)
+这是社区项目，不是 osu! 官方产品。osu! API 并非冻结不变：响应结构可能调整，
+原本能反序列化的响应可能在某次更新后失败，需要同步更新模型。欢迎附上端点与脱敏响应提交 Issue。
 
-## 网站特色
+## 支持矩阵
 
-**🌐 在线体验**：基于 [leptos](https://www.leptos.dev/) 框架构建的 `osynic_osuapi` 在线体验平台
+| 目标 | Cargo 特性 | 传输 | CI 验证方式 |
+| --- | --- | --- | --- |
+| Native（Rust 1.85.0+） | 默认：`v1`、`v2`、`not-wasm` | `reqwest` + rustls | `cargo fmt`、严格 Clippy、`cargo test`（all-features 与默认特性）、MSRV 1.85.0 check/test |
+| 浏览器 / WASM（Rust 侧） | `default-features = false`，`v1`、`v2`、`wasm`、`export` | `gloo-net` | 在 `wasm32-unknown-unknown` 上对 `wasm` crate 与库特性组合执行 `cargo check` |
+| 仅模型 / 查询参数构建 | `default-features = false`，`v1`、`v2` | 无 | 可编译；纯函数单元测试 |
 
-**✨ 核心功能**：
+WASM 作业只做编译验证，不在浏览器里对真实 osu! API 跑集成测试；native 单元测试与 doctest 均离线。
 
-- 支持 V1 和 V2 API 的 WASM 客户端演示
-- 基于 [gloo-net](https://crates.io/crates/gloo-net) 的网络请求
-- 通过 [osynic-cors.deno.dev](https://osynic-cors.deno.dev) 代理解决 CORS 跨域问题
-- 多语言支持：中文、英语、日语、韩语、德语、法语、俄语
+### 已实现的 API 模块
 
-**🚀 部署方式**：使用 [Deno](https://deno.dev) 部署在 [osynic-osuapi.deno.dev](https://osynic-osuapi.deno.dev/)
+| 领域 | Rust interface 模块 | 备注 |
+| --- | --- | --- |
+| API v1 | `v1::interface::{beatmap, user, multiplayer, replay, scores}` | 旧版 API：谱面、用户、best/recent 成绩、比赛、成绩、回放 |
+| OAuth | `v2::interface::oauth` | authorization code、client credentials、refresh、revoke |
+| Beatmaps / Beatmapsets | `v2::interface::{beatmaps, beatmapsets}` | packs、lookup、scores、attributes、search、beatmapset、download |
+| Changelog | `v2::interface::changelog` | build、listing、lookup |
+| Chat / Comments / Forum | `v2::interface::{chat, comments, forum}` | chat 与 forum 需要对应的 OAuth scope |
+| Events / Matches / Multiplayer / News | `v2::interface::{events, matches, multiplayer, news}` | 使用 `cursor_string` 翻页 |
+| Notifications / Friends | `v2::interface::{notifications, friends}` | 需要授权的 token 与对应 scope |
+| Rankings / Scores / Users / Wiki | `v2::interface::{ranking, scores, users, wiki}` | 类型化响应模型 |
 
-> **💡 技术说明**：由于浏览器 CORS 限制，WASM 客户端需要通过代理服务器来访问 osu! API
+部分端点需要 OAuth scope 或特定账号权限，因此只做了类型检查，没有对线上服务实际调用。
+方法级的事实来源是 `src/v2/interface/` 下的 interface trait 及其 `Reqwest*` / `Gloo*` 实现。
 
-# ✨ 特性
-
-- **🔄 新旧 API 全支持**: 完整支持 V1 所有端点 + V2 大部分端点（除文档未归类接口）
-- **🌐 WASM 兼容性**: V1 和 V2 接口均提供 WebAssembly 支持，可直接在网页应用中使用
-- **🏗️ 架构设计优良**: 基于 `client`、`interface`、`model` 三层模块设计，易于扩展和维护
-- **📖 完整示例支持**: `examples` 目录提供丰富的示例代码和返回数据，详见 [API检查表](#-api检查表)
-- **🎓 示例驱动学习**: 通过查看示例代码或运行 `cargo run --example 示例名` 快速上手
-
-# 🚀 快速开始
-
-## 步骤一：申请 OSU! API 授权
-
-访问您的 [osu! 设置页面](https://osu.ppy.sh/home/account/edit)，在以下位置申请相应的 API 授权：
-
-- **V2 API**: 在 "OAuth" 或 "开放授权" 部分申请
-- **V1 API**: 在 "Legacy API" 或 "旧版本 API" 部分申请
-
-## 步骤二：配置环境变量
-
-在项目根目录创建 `.env` 文件：
-
-```env
-# V2 API 配置
-CLIENT_ID="你的client_id"
-CLIENT_SECRET="你的client_secret"
-REDIRECT_URI="你的redirect_uri"
-CODE="你的code"  # Authorization Code Grant 认证时需要
-
-# V1 API 配置
-API_KEY="你的api_key"
-```
-
-## 步骤三：添加依赖
-
-在 `Cargo.toml` 中添加依赖：
+## 安装
 
 ```toml
 [dependencies]
 osynic_osuapi = "0.1.11"
-dotenvy = "0.15.7"  # 用于读取 .env 文件
-
-# WASM 环境配置（可选）
-# osynic_osuapi = { version = "0.1.11", default-features = false, features = ["v1", "v2", "wasm"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-> **💡 特性说明**：
->
-> - 默认特性：`["v1", "v2", "not-wasm"]`（适用于 Native 环境）
-> - WASM 环境：需要关闭 `not-wasm` 并启用 `wasm` 特性
+WASM 需要关闭默认特性并启用 `wasm` 传输（`export` 会额外生成 JavaScript 包装类与 TypeScript 类型）：
 
-## 使用示例
+```toml
+[dependencies]
+osynic_osuapi = { version = "0.1.11", default-features = false, features = ["v1", "v2", "wasm", "export"] }
+```
 
-### 示例一：V2 API - CCG 认证获取用户信息
+npm 包 `@osynicite/osynic-osuapi` 由仓库内的嵌套 crate `wasm/` 构建，详见
+[WASM 用法](#wasm-用法) 与 [wasm/README.md](wasm/README.md)。
 
-使用 Client Credentials Grant 认证方式获取 peppy 的用户信息：
+## Rust 用法
 
-```rust
-// examples/peppy.rs - 可运行 cargo run --example peppy 查看效果
+在项目根目录创建 `.env`（不要提交）：
+
+```env
+CLIENT_ID="your_client_id"
+CLIENT_SECRET="your_client_secret"
+API_KEY="your_v1_api_key"
+```
+
+### V2：client credentials 获取 token 并查询用户
+
+```rust,no_run
+// 与 examples/peppy.rs 相同的流程
 use osynic_osuapi::error::Result;
 use osynic_osuapi::v2::client::request::client::OsynicOsuApiV2Client;
 use osynic_osuapi::v2::interface::oauth::IOauth;
 use osynic_osuapi::v2::interface::users::IUsers;
 
-// 也可以通过 prelude 导入所有客户端和接口模块
-// use osynic_osuapi::prelude::*;
-
 #[tokio::main]
 async fn main() -> Result<()> {
     dotenvy::dotenv().ok();
-    let client_id = std::env::var("CLIENT_ID").expect("CLIENT_ID not set");
-    let client_secret = std::env::var("CLIENT_SECRET").expect("CLIENT_SECRET not set");
-    
+    let client_id = std::env::var("CLIENT_ID").map_err(|_| "CLIENT_ID is not set")?;
+    let client_secret =
+        std::env::var("CLIENT_SECRET").map_err(|_| "CLIENT_SECRET is not set")?;
+
     let client = OsynicOsuApiV2Client::default();
-    
-    // 获取访问令牌
+
+    // token 会写回 client，后续请求直接复用。
     let token = client
         .oauth
         .get_token_without_code(client_id.parse()?, &client_secret)
         .await?;
-    println!("Token: {:?}", token);
+    println!("token_type={} expires_in={}", token.token_type, token.expires_in);
 
-    // 获取用户信息
-    let peppy = client
+    let user = client
         .users
         .get_user_by_username("peppy", None, None)
         .await?;
-    println!("User: {:?}", peppy);
+    println!("id={} username={}", user.id, user.username);
 
     Ok(())
 }
 ```
 
-### 示例二：V1 API - 查询谱面信息
+### V1：按 hash 查询谱面
 
-通过谱面哈希值查询谱面详细信息：
-
-```rust
-// examples/gb.rs - 可运行 cargo run --example gb 查看效果
+```rust,no_run
+// 与 examples/gb.rs 相同的流程
 use osynic_osuapi::error::Result;
 use osynic_osuapi::v1::client::request::client::OsynicOsuApiV1Client;
 use osynic_osuapi::v1::interface::beatmap::IBeatmap;
@@ -172,295 +148,106 @@ use osynic_osuapi::v1::model::beatmap::GetBeatmapsParams;
 #[tokio::main]
 async fn main() -> Result<()> {
     dotenvy::dotenv().ok();
-    let api_key = std::env::var("API_KEY").expect("API_KEY is not set.");
+    let api_key = std::env::var("API_KEY").map_err(|_| "API_KEY is not set")?;
     let client = OsynicOsuApiV1Client::new(api_key);
-    
-    // 通过哈希值查询谱面
+
     let params = GetBeatmapsParams::default()
         .hash("69f77b0dfe67d288c1bf748f91ceb133".to_string());
-
     let beatmaps = client.beatmap.get_beatmaps(params).await?;
-    println!("Beatmaps: {:?}", beatmaps);
+    println!("got {} beatmap(s)", beatmaps.len());
 
     Ok(())
 }
 ```
 
-> **🎯 更多示例**：查看 `examples/` 目录获取完整示例，或运行 `cargo run --example 示例名` 查看实际效果。
-
-# 🍕 API检查表
-
-可通过 `cargo run --example 示例名` 来运行API对应示例
-
-## [V1](https://github.com/ppy/osu-api/wiki)
-
-本条目基于[V1官方文档](https://github.com/ppy/osu-api/wiki)的API大类进行划分，分类如下
-
-其中接口模块对应可以在 `src/v1/interface` 中找到，相应实现则在 `src/v1/client/request/api` 或者 `src/v1/client/gloo/api` 中可以找到
-
-| API              | 支持 | 备注             | 示例名 | 模块名        |
-| ---------------- | ---- | ---------------- | ------ | ------------- |
-| /get_beatmaps    | ✅    | 获取谱面         | `gb`   | `beatmap`     |
-| /get_user        | ✅    | 获取用户         | `gu`   | `user`        |
-| /get_user_best   | ✅    | 获取用户最佳成绩 | `gub`  | `user`        |
-| /get_user_recent | ✅    | 获取用户最近成绩 | `gur`  | `user`        |
-| /get_match       | ✅    | 获取比赛         | `gm`   | `multiplayer` |
-| /get_scores      | ✅    | 获取谱面成绩     | `gss`  | `scores`      |
-| /get_replay      | ✅    | 获取回放         | `gr`   | `replay`      |
-
-## [V2](https://osu.ppy.sh/docs/index.html)
-
-本条目基于[V2官方文档](https://osu.ppy.sh/docs/index.html)的API大类进行划分，分类如下
-
-其中接口模块对应可以在 `src/v2/interface` 中找到，相应实现则在 `src/v2/client/request/api` 中可以找到，示例代码和相应数据在 `src/v2/examples` 中可以找到
-
-| 大类           | API总数 | API支持数        | 备注        | 模块名          |
-| -------------- | ------- | ---------------- | ----------- | --------------- |
-| Authentication | 4       | 4 ✅              | OAuth与认证 | `oauth`         |
-| Beatmaps       | 10      | 10 ✅             | 谱面API     | `beatmaps`      |
-| Beatmapsets    | 7       | 2 ⚠️403 Forbidden | 谱面集API   | `beatmapsets`   |
-| Changelog      | 3       | 3 ✅              | 变更日志API | `changelog`     |
-| Chat           | 11      | 0 ❌403 Forbidden | 聊天API     | `chat`          |
-| Comments       | 7       | 2 ⚠️403 Forbidden | 评论API     | `comments`      |
-| Events         | 1       | 1 ✅              | 事件API     | `events`        |
-| Forum          | 8       | 4 ⚠️403 Forbidden | 论坛API     | `forum`         |
-| Home           | 1       | 1 ✅              | 首页API     | `search`        |
-| Matches        | 1       | 2 ✅              | 比赛API     | `matches`       |
-| Multiplayer    | 4       | 2 ⚠️403 Forbidden | 多人API     | `multiplayer`   |
-| News           | 2       | 2 ✅              | 新闻API     | `news`          |
-| Notifications  | 2       | 0 ❌403 Forbidden | 通知API     | `notifications` |
-| Rankings       | 3       | 3 ✅              | 排行榜API   | `rankings`      |
-| Scores         | 1       | 1 ✅              | 成绩API     | `scores`        |
-| Users          | 7       | 7 ✅              | 用户API     | `users`         |
-| Wiki           | 1       | 1 ✅              | Wiki API    | `wiki`          |
-| Friends        | 2       | 2 ✅              | 好友API     | `friends`       |
-
-### [Authentication](https://osu.ppy.sh/docs/index.html#authentication)
-
-| API                     | 支持 | 备注                                                                                                        | 示例名    |
-| ----------------------- | ---- | ----------------------------------------------------------------------------------------------------------- | --------- |
-| /get_token_with_code    | ✅    | 即Authorization Code Grant的缩写，需要用户在浏览器OAuth授权来拿到code，进而来请求token，不需要client_secret | `acg`     |
-| /get_token_without_code | ✅    | 即Client Credentials Grant的缩写，直接请求token，不需要用户授权，client_secret需要在环境变量中设置          | `ccg`     |
-| /refresh_token          | ✅    | CCG认证下，通过拿到的refresh_token刷新token                                                                 | `refresh` |
-| /revoke_current_token   | ✅    | 撤销当前token                                                                                               | `revoke`  |
-
-### [Beatmaps](https://osu.ppy.sh/docs/index.html#beatmaps)
-
-| API                     | 支持 | 备注                 | 示例名  |
-| ----------------------- | ---- | -------------------- | ------- |
-| /get_beatmap_packs      | ✅    | 获取多个谱面包       | `bpsg`  |
-| /get_beatmap_pack       | ✅    | 获取谱面包           | `bpg`   |
-| /lookup_beatmap         | ✅    | 查阅谱面             | `bl`    |
-| /get_beatmap            | ✅    | 获取谱面             | `bg`    |
-| /get_beatmap_attributes | ✅    | 获取谱面属性         | `bga`   |
-| /get_beatmaps           | ✅    | 获取多个谱面         | `bgs`   |
-| /get_scores             | ✅    | 获取谱面成绩         | `bgss`  |
-| /get_solo_scores        | ✅    | 获取谱面成绩(Legacy) | `bgssn` |
-| /get_user_score         | ✅    | 获取用户成绩         | `bgus`  |
-| /get_user_scores        | ✅    | 获取用户多个成绩     | `bguss` |
-
-### [Beatmapsets](https://osu.ppy.sh/docs/index.html#beatmapsets)
-
-| API                                | 支持          | 备注                 | 示例名  |
-| ---------------------------------- | ------------- | -------------------- | ------- |
-| /get_beatmapsets_discussions_posts | 🈳(不稳定接口) | 获取铺面集讨论区发布 | `bsdpg` |
-| /get_beatmapsets_discussions_vote  | 🈳(不稳定接口) | 获取铺面集讨论区投票 | `bsdvg` |
-| /get_beatmapsets_discussions       | 🈳(不稳定接口) | 获取铺面集讨论区     | `bsdg`  |
-| /search                            | ✅             | 搜索谱面集           | `bss`   |
-| /lookup                            | 🈳(文档不明)   | 查阅谱面集           | `bsl`   |
-| /get_beatmapset                    | ✅             | 获取谱面集           | `bsg`   |
-| /download                          | ❌             | 下载谱面集（lazer）  | `bsd`   |
-
-### [Changelog](https://osu.ppy.sh/docs/index.html#changelog)
-
-| API                     | 支持 | 备注             | 示例名 |
-| ----------------------- | ---- | ---------------- | ------ |
-| /get_changelog_build    | ✅    | 获取变更日志     | `cbg`  |
-| /get_changelog_listing  | ✅    | 获取变更日志列表 | `clg`  |
-| /lookup_changelog_build | ✅    | 查阅变更日志     | `cbl`  |
-
-### [Chat](https://osu.ppy.sh/docs/index.html#chat)
-
-| API                      | 支持           | 备注         | 示例名 |
-| ------------------------ | -------------- | ------------ | ------ |
-| /chat_keepalive          | ❌403 Forbidden | 保持连接     | `chk`  |
-| /create_new_pm           | ❌403 Forbidden | 创建新私信   | `chpc` |
-| /get_updates             | ❌403 Forbidden | 获取更新     | `chug` |
-| /get_channel_messages    | ❌403 Forbidden | 获取频道消息 | `chmg` |
-| /send_message_to_channel | ❌403 Forbidden | 发送消息     | `chms` |
-| /join_channel            | ❌403 Forbidden | 加入频道     | `chj`  |
-| /leave_channel           | ❌403 Forbidden | 离开频道     | `chl`  |
-| /mark_channel_as_read    | ❌403 Forbidden | 标记频道已读 | `chmr` |
-| /get_channel_list        | ❌403 Forbidden | 获取频道列表 | `chlg` |
-| /create_channel          | ❌403 Forbidden | 创建频道     | `chc`  |
-| /get_channel             | ❌403 Forbidden | 获取频道     | `chg`  |
-
-### [Comments](https://osu.ppy.sh/docs/index.html#comments)
-
-| API                  | 支持           | 备注         | 示例名 |
-| -------------------- | -------------- | ------------ | ------ |
-| /get_comments        | ✅              | 获取多条评论 | `csg`  |
-| /post_comment        | ❌403 Forbidden | 发送评论     | `cp`   |
-| /get_comment         | ✅              | 获取评论     | `cg`   |
-| /edit_comment        | ❌403 Forbidden | 编辑评论     | `ce`   |
-| /delete_comment      | ❌403 Forbidden | 删除评论     | `cd`   |
-| /add_comment_vote    | ❌403 Forbidden | 投票         | `cva`  |
-| /remove_comment_vote | ❌403 Forbidden | 撤销投票     | `cvr`  |
-
-### [Events](https://osu.ppy.sh/docs/index.html#events)
-
-| API         | 支持 | 备注     | 示例名   |
-| ----------- | ---- | -------- | -------- |
-| /get_events | ✅    | 获取事件 | `events` |
-
-### [Forum](https://osu.ppy.sh/docs/index.html#forum)
-
-| API                  | 支持              | 备注             | 示例名 |
-| -------------------- | ----------------- | ---------------- | ------ |
-| /reply_topic         | ❌401 Unauthorized | 回帖             | `ftr`  |
-| /get_topics_listing  | ✅                 | 获取主题列表     | `ftlg` |
-| /create_topic        | ❌401 Unauthorized | 创建主题         | `ftc`  |
-| /get_topic_and_posts | ✅                 | 获取主题及其帖子 | `ftpg` |
-| /edit_topic          | ❌403 Forbidden    | 编辑主题         | `fte`  |
-| /edit_post           | ❌403 Forbidden    | 编辑帖子         | `fpe`  |
-| /get_forum_listing   | ✅                 | 获取论坛列表     | `flg`  |
-| /get_forum_and_topic | ✅                 | 获取论坛及其主题 | `ftg`  |
-
-### [Home](https://osu.ppy.sh/docs/index.html#home)
-
-| API     | 支持 | 备注     | 示例名   |
-| ------- | ---- | -------- | -------- |
-| /search | ✅    | 获取首页 | `search` |
-
-### [Matches](https://osu.ppy.sh/docs/index.html#matches)
-
-| API                  | 支持 | 备注         | 示例名 |
-| -------------------- | ---- | ------------ | ------ |
-| /get_matches_listing | ✅    | 获取比赛列表 | `mlg`  |
-| /get_match           | ✅    | 获取比赛     | `mg`   |
-
-### [Multiplayer](https://osu.ppy.sh/docs/index.html#multiplayer)
-
-| API                    | 支持           | 备注         | 示例名  |
-| ---------------------- | -------------- | ------------ | ------- |
-| /get_user_high_score   | ❌403 Forbidden | 获取用户高分 | `muhsg` |
-| /get_scores            | ✅              | 获取多个分数 | `mssg`  |
-| /get_score             | ❌403 Forbidden | 获取分数     | `msg`   |
-| /get_multiplayer_rooms | ✅              | 获取房间     | `mrg`   |
-
-### [News](https://osu.ppy.sh/docs/index.html#news)
-
-| API               | 支持 | 备注         | 示例名 |
-| ----------------- | ---- | ------------ | ------ |
-| /get_news_listing | ✅    | 获取新闻列表 | `nlg`  |
-| /get_news_post    | ✅    | 获取新闻     | `npg`  |
-
-### [Notifications](https://osu.ppy.sh/docs/index.html#notifications)
-
-| API                         | 支持           | 备注     | 示例名 |
-| --------------------------- | -------------- | -------- | ------ |
-| /get_notifications          | ❌403 Forbidden | 获取通知 | `ng`   |
-| /mark_notifications_as_read | ❌403 Forbidden | 标为已读 | `nm`   |
-
-### [Rankings](https://osu.ppy.sh/docs/index.html#rankings)
-
-| API                 | 支持 | 备注             | 示例名 |
-| ------------------- | ---- | ---------------- | ------ |
-| /get_ranking        | ✅    | 获取排行榜       | `rg`   |
-| /get_kudosu_ranking | ✅    | 获取Kudosu排行榜 | `rkg`  |
-| /get_spotlights     | ✅    | 获取聚光灯       | `rsg`  |
-
-### [Scores](https://osu.ppy.sh/docs/index.html#scores)
-
-| API         | 支持 | 备注               | 示例名   |
-| ----------- | ---- | ------------------ | -------- |
-| /get_scores | ✅    | 获取最多1000个成绩 | `scores` |
-
-### [Users](https://osu.ppy.sh/docs/index.html#users)
-
-| API                                                | 支持 | 备注                    | 示例名 |
-| -------------------------------------------------- | ---- | ----------------------- | ------ |
-| /get_own_data                                      | ✅    | 获取自己的用户信息(CCG) | `me`   |
-| /get_user_kudosu                                   | ✅    | 获取用户Kudosu          | `ukg`  |
-| /get_user_scores                                   | ✅    | 获取用户分数            | `ussg` |
-| /get_user_beatmaps, /get_user_beatmaps_most_played | ✅    | 获取用户谱面信息        | `ubsg` |
-| /get_user_recent_activity                          | ✅    | 获取用户最近活动        | `urag` |
-| /get_user, /get_user_by_username                   | ✅    | 获取用户信息            | `ug`   |
-| /get_users                                         | ✅    | 获取多个用户信息        | `usg`  |
-
-### [Wiki](https://osu.ppy.sh/docs/index.html#wiki)
-
-| API            | 支持 | 备注         | 示例名 |
-| -------------- | ---- | ------------ | ------ |
-| /get_wiki_page | ✅    | 获取Wiki页面 | `wiki` |
-
-### [Friends](https://osu.ppy.sh/docs/index.html#get-apiv2friends)
-
-| API                        | 支持 | 备注                        | 示例名 |
-| -------------------------- | ---- | --------------------------- | ------ |
-| /get_friends               | ✅    | 获取好友列表                | `fg`   |
-| /get_friends_x_api_version | ✅    | 获取好友列表（指定API版本） | `fgx`  |
-
-# ❤️ 鸣谢
-
-最开始项目本来是打算直接用[rosu-v2](https://crates.io/crates/rosu-v2)这个库的，但是由于当时看到`rosu-v2`已经就大几个月没更新了，并且项目组织和使用方式也不太习惯（可能是`rosu-v2`至今已经有四年历史的缘故，库里面有很多早期Rust代码，也不是很方便直接修改），所以就另起炉灶决定自己写一个了；
-
-在`osynic_osuapi`的开发过程中，还是参考了`rosu-v2`的接口设计（但并未沿用）和部分类型（比如u64和u32的选取），感谢[rosu-v2](https://crates.io/crates/rosu-v2)的作者们！
-
-`rosu-v2`项目基于[MIT License](./licenses/LICENSE-rosu-v2)，项目证书放置在`licenses/LICENSE-rosu-v2`中
-
-# ⚠️ 特别注意
-
-使用本库时，最常见的问题来源于 osu! API 官方实体结构的变动：
-
-## 常见问题类型
-
-- **🔄 实体结构变动**：osu! API 的结构可能随时变化，官方文档更新可能不及时
-- **📝 返回字段变动**：某些接口的返回字段可能发生变化，尤其是较少使用的端点  
-- **❓ 异常空值**：某些字段可能在特定情况下返回 null，但文档中未标明为可选
-
-## 问题反馈
-
-如果您在使用过程中遇到解析错误或类型不匹配等问题，请直接提交 Issue 并附上：
-
-1. **使用的 API 端点**
-2. **请求参数**  
-3. **错误信息或异常堆栈**
-
-我会尽快处理并更新库以适应 API 的变化。本库的大部分模型都是基于实际请求返回结果构建的，但仍可能存在遗漏或错误。您的反馈对完善本库至关重要！
-
-# 🤝 贡献指南
-
-## 项目概述
-
-本库主要为 Osynic 应用开发，同时也是一个功能完整的 osu! API Rust 封装库。
-
-## 当前状态
-
-✅ **已完成**：
-
-- V1 和 V2 大部分 API 接口（除文档未归类的接口）
-- V1 和 V2 的 WASM 支持
-
-⚠️ **开发中**：可能存在 bug 或不完善的地方
-
-## 如何贡献
-
-欢迎提交 PR 或 Issue！如果您发现任何问题或有改进建议，请遵循以下规则：
-
-### 代码贡献规范
-
-- **编码规范**：遵循 Rust 官方编码规范
-- **测试要求**：新增功能需附带测试用例  
-- **代码质量**：提交前运行 `cargo fmt` 和 `cargo clippy`
-- **文档更新**：必要时更新相关文档和示例
-
-### Issue 提交指南
-
-- 描述问题的具体场景
-- 提供复现步骤和错误信息
-- 附上相关的 API 端点和参数信息
-
-# 📜 开源协议
-
-本项目基于 [MIT License](LICENSE) 开源，请尊重原作者的著作权。
+更多示例在 `examples/` 下（按端点领域各有一个）。示例从环境变量读取凭据，只打印摘要。
+请不要把真实的 `.env`、access token 或带私人数据的响应粘贴到 Issue 中。
+
+## WASM 用法
+
+先在仓库里构建 WASM 包：
+
+```bash
+cd wasm
+wasm-pack build --release --target bundler --out-dir pkg --scope osynicite
+```
+
+生成的包名为 `@osynicite/osynic-osuapi`，位于 `wasm/pkg`。JavaScript/TypeScript 包装类接收
+OAuth 返回的 `OToken`（或由本地存储的 token 构造），API 方法直接挂在 client 对象上：
+
+```ts
+import { OsynicOsuApiV2GlooClient } from '@osynicite/osynic-osuapi'
+
+const client = new OsynicOsuApiV2GlooClient({
+  access_token: 'YOUR_ACCESS_TOKEN',
+  expires_in: 3600,
+  refresh_token: null,
+  token_type: 'Bearer',
+})
+client.setProxyUrl('https://your-cors-proxy.example/')
+
+const user = await client.getUserByUsername('peppy')
+console.log(user.username, user.id)
+client.free()
+```
+
+浏览器因 CORS 不能直接访问 `https://osu.ppy.sh`，需要通过 `setProxyUrl`（Rust 侧为
+`set_proxy_url`）传入一个转发到 osu! 的代理前缀。上面的构造函数参数、方法名与 TypeScript
+类型与生成的 `wasm/pkg/osynic_osuapi.d.ts` 一致；V1 示例与 authorization code 流程见
+[wasm/README.md](wasm/README.md)。`wasm/examples/` 下的示例应用通过 `file:../pkg` 使用本地
+构建的 `wasm/pkg`，执行上面的 `wasm-pack` 命令后即可 `npm ci && npm run build`。
+
+## 特性开关
+
+| 特性 | 作用 | 说明 |
+| --- | --- | --- |
+| `v1` | API v1 模块 | 默认开启 |
+| `v2` | API v2 模块 | 默认开启 |
+| `not-wasm` | 基于 `tokio`、`reqwest` 的客户端 | 默认开启；用于 native 目标 |
+| `wasm` | 基于 `gloo-net` 的客户端 | 浏览器/WASM 传输 |
+| `export` | `tsify` derive 与 `wasm-bindgen` 包装模块 | 需要同时启用 `v1`、`v2`、`wasm` |
+
+同一次构建只应启用一种传输（`not-wasm` 或 `wasm`）。同时启用可以编译（CI 的 all-features
+作业就是这样），但不是有意义的运行配置。
+
+## 开发与验证
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features --locked -- -D warnings
+cargo test --all-features --locked
+cargo test --doc --all-features --locked
+
+# MSRV（rust-version = "1.85.0"）
+cargo +1.85.0 test --all-features --locked
+
+# WASM 目标（首次需要 rustup target add wasm32-unknown-unknown）
+cargo check --manifest-path wasm/Cargo.toml --locked --target wasm32-unknown-unknown
+cargo check --no-default-features --features "v1,v2,wasm,export" --locked --target wasm32-unknown-unknown
+```
+
+查询参数/表单构建器的单元测试与代码放在一起；离线模型夹具位于 `tests/`。测试不读取 `.env`、
+不访问网络、不使用真实用户数据。完整流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，自动化贡献者
+必须保持的不变量见 [AGENTS.md](AGENTS.md)。
+
+## 已知限制
+
+- **不自动管理 token。** `OToken::expires_in` 不会与时钟比较；需要自行 refresh 或重新认证，
+  再调用 `set_o_token` / `set_api_key`。
+- **没有重试、限流与可配置超时。** 使用底层 HTTP 客户端的默认行为。
+- **没有联网集成测试。** 测试覆盖纯 wire-format 与构建器逻辑；部分端点（尤其是需要权限的
+  chat / forum / notifications）只做了类型检查。
+- **API 漂移。** 新增或改名的响应字段可能导致反序列化失败；模型反映的是编写时所知的文档结构。
+- **浏览器 WASM 需要 CORS 代理。** `set_proxy_url` 会给每个 osu! 请求加上前缀。
+- **WASM 的 `download` 不返回文件内容。** gloo 传输中 `download` 只发起请求并检查状态，丢弃
+  响应体；native 传输会在当前工作目录写入 `<beatmapset_id>.osz`。
+- **`Scope::Delegrate`** 是 `delegate` OAuth scope 在 Rust/TypeScript 中的变体名；为了兼容保留
+  该拼写，格式化/序列化时输出 `delegate`。
+- **没有性能结论。** 仓库没有基准测试；`reqwest` 与 `gloo-net` 传输只是对应客户端的薄封装。
+
+## 协议与致谢
+
+基于 [MIT License](LICENSE) 开源。
+
+接口设计与部分类型选择参考了 [rosu-v2](https://crates.io/crates/rosu-v2)；其 MIT 许可证文本保留在
+[licenses/LICENSE-rosu-v2](licenses/LICENSE-rosu-v2)。
