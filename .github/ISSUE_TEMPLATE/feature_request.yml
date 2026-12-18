@@ -1,0 +1,51 @@
+name: Feature or maintenance request
+description: Suggest a new endpoint, capability, test or documentation improvement
+title: "feat: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or gap
+      description: What can't you do today? Link the API documentation or source line if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed scope
+      description: What should change, and what is explicitly out of scope?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How can a reviewer verify this is done? Use a short checklist.
+      placeholder: |
+        - [ ] Offline test covers ...
+        - [ ] CHANGELOG updated
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Native client (reqwest)
+        - WASM client (gloo-net)
+        - Models / serde
+        - Tests / CI
+        - Documentation / Agent tooling
+        - Example application
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: This request contains no credentials or private player data.
+          required: true

@@ -1,0 +1,61 @@
+name: Bug report
+description: Report incorrect behavior in the native or WASM client
+title: "fix: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. **Redact** tokens, client secrets, `.env` contents and
+        private player data. Paste only the smallest synthetic request/response that
+        reproduces the problem.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+      placeholder: The client sends ... but the API expects ...
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Code, request parameters, or a synthetic JSON fixture. Remove secrets.
+      render: rust
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: Target
+      options:
+        - Native (default features, reqwest)
+        - WASM (wasm feature / npm package, gloo-net)
+        - Both
+        - Models / documentation only
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Crate / npm version
+      placeholder: 0.1.11
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification commands and output
+      description: For example `cargo test --all-features --locked` or the failing request status.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed all credentials and private data from this report.
+          required: true
+        - label: I searched existing issues for the same problem.
+          required: true
