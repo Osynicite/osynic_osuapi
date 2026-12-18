@@ -20,8 +20,6 @@ impl IEvents for ReqwestEvents {
         sort: Option<String>,
         cursor_string: Option<String>,
     ) -> Result<GetEventsResponse> {
-        println!("ReqwestEvents get_events");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

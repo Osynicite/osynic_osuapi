@@ -13,8 +13,6 @@ pub struct ReqwestBeatmap {
 
 impl IBeatmap for ReqwestBeatmap {
     async fn get_beatmaps(&self, params: GetBeatmapsParams) -> Result<Vec<Beatmap>> {
-        println!("ReqwestBeatmap get_beatmaps");
-
         let key = {
             let key = self.api_key.read().await;
             key.clone()

@@ -13,8 +13,6 @@ pub struct ReqwestMultiplayer {
 
 impl IMultiplayer for ReqwestMultiplayer {
     async fn get_match(&self, params: GetMatchParams) -> Result<MultiplayerResponse> {
-        println!("ReqwestMultiplayer get_match");
-
         let key = {
             let key = self.api_key.read().await;
             key.clone()

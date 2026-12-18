@@ -21,8 +21,6 @@ impl IMatches for ReqwestMatches {
         sort: Option<String>,
         cursor_string: Option<String>,
     ) -> Result<GetMatchesListingResponse> {
-        println!("ReqwestMatches get_Matches");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -55,8 +53,6 @@ impl IMatches for ReqwestMatches {
         after: Option<u64>,
         limit: Option<u32>,
     ) -> Result<GetMatchResponse> {
-        println!("ReqwestMatches get_Matches");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

@@ -22,8 +22,6 @@ impl INews for ReqwestNews {
         year: Option<u32>,
         cursor_string: Option<String>,
     ) -> Result<GetNewsListingResponse> {
-        println!("ReqwestNews get_news_listing");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -50,8 +48,6 @@ impl INews for ReqwestNews {
         Ok(news_listing)
     }
     async fn get_news_post(&self, news: String, key: Option<String>) -> Result<News> {
-        println!("Reqwestnews get_news");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

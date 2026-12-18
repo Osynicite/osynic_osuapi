@@ -24,8 +24,6 @@ pub struct ReqwestUsers {
 
 impl IUsers for ReqwestUsers {
     async fn get_own_data(&self, mode: Option<Mode>, key: Option<String>) -> Result<User> {
-        println!("ReqwestUsers get_own_data");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -94,8 +92,6 @@ impl IUsers for ReqwestUsers {
         limit: Option<i32>,
         offset: Option<String>,
     ) -> Result<Vec<KudosuHistory>> {
-        println!("ReqwestUsers get_user_kudosu");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -133,8 +129,6 @@ impl IUsers for ReqwestUsers {
         limit: Option<i32>,
         offset: Option<String>,
     ) -> Result<Vec<Score>> {
-        println!("ReqwestUsers get_user_scores");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -180,8 +174,6 @@ impl IUsers for ReqwestUsers {
         limit: Option<i32>,
         offset: Option<String>,
     ) -> Result<Vec<Beatmapset>> {
-        println!("ReqwestUsers get_user_beatmaps");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -220,8 +212,6 @@ impl IUsers for ReqwestUsers {
         limit: Option<i32>,
         offset: Option<String>,
     ) -> Result<Vec<BeatmapPlaycount>> {
-        println!("ReqwestUsers get_user_beatmaps_most_played");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -260,8 +250,6 @@ impl IUsers for ReqwestUsers {
         limit: Option<i32>,
         offset: Option<String>,
     ) -> Result<Vec<Event>> {
-        println!("ReqwestUsers get_user_recent_activity");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -300,8 +288,6 @@ impl IUsers for ReqwestUsers {
         mode: Option<Mode>,
         key: Option<String>,
     ) -> Result<User> {
-        println!("ReqwestUsers get_user_by_username");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -339,8 +325,6 @@ impl IUsers for ReqwestUsers {
     }
 
     async fn get_user(&self, id: u32, mode: Option<Mode>, key: Option<String>) -> Result<User> {
-        println!("ReqwestUsers get_user");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -398,8 +382,6 @@ impl IUsers for ReqwestUsers {
         ids: Vec<u32>,
         include_variant_statistics: Option<bool>,
     ) -> Result<Users> {
-        println!("ReqwestUsers get_users");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

@@ -17,8 +17,6 @@ pub struct ReqwestChangelog {
 
 impl IChangelog for ReqwestChangelog {
     async fn get_changelog_build(&self, stream: String, build: String) -> Result<ChanglogBuild> {
-        println!("ReqwestChangelog get_changelog_build");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -54,8 +52,6 @@ impl IChangelog for ReqwestChangelog {
         to: Option<String>,
         message_formats: Option<Vec<String>>,
     ) -> Result<ChangelogListing> {
-        println!("ReqwestChangelog get_changelog_listing");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -93,8 +89,6 @@ impl IChangelog for ReqwestChangelog {
         key: Option<String>,
         message_formats: Option<Vec<String>>,
     ) -> Result<ChanglogBuild> {
-        println!("ReqwestChangelog lookup_changelog_build");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

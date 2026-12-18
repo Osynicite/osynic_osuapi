@@ -15,8 +15,6 @@ pub struct ReqwestUser {
 
 impl IUser for ReqwestUser {
     async fn get_user(&self, params: GetUserParams) -> Result<Vec<User>> {
-        println!("ReqwestUser get_user");
-
         let key = {
             let key = self.api_key.read().await;
             key.clone()
@@ -45,8 +43,6 @@ impl IUser for ReqwestUser {
     }
 
     async fn get_user_best(&self, params: GetUserBestParams) -> Result<Vec<BestScore>> {
-        println!("ReqwestUserBest get_user_best");
-
         let key = {
             let key = self.api_key.read().await;
             key.clone()
@@ -71,8 +67,6 @@ impl IUser for ReqwestUser {
     }
 
     async fn get_user_recent(&self, params: GetUserRecentParams) -> Result<Vec<RecentPlay>> {
-        println!("ReqwestUserRecent get_user_recent");
-
         let key = {
             let key = self.api_key.read().await;
             key.clone()

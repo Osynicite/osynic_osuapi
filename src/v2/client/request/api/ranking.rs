@@ -18,7 +18,6 @@ pub struct ReqwestRanking {
 
 impl IRanking for ReqwestRanking {
     async fn get_kudosu_ranking(&self, page: Option<u32>) -> Result<KudosuRankings> {
-        println!("ReqwestRanking get_kudosu_ranking");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -47,8 +46,6 @@ impl IRanking for ReqwestRanking {
         spotlight: Option<String>,
         variant: Option<String>,
     ) -> Result<Rankings> {
-        println!("ReqwestRankings get_ranking");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -86,7 +83,6 @@ impl IRanking for ReqwestRanking {
     }
 
     async fn get_spotlights(&self) -> Result<Spotlights> {
-        println!("ReqwestRanking get_spotlights");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

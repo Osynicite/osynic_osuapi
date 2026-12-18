@@ -18,8 +18,6 @@ pub struct ReqwestBeatmapsets {
 
 impl IBeatmapsets for ReqwestBeatmapsets {
     async fn search(&self, params: BeatmapsetsSearchParams) -> Result<BeatmapsetsSearchResponse> {
-        println!("ReqwestBeatmapsets search");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -63,8 +61,6 @@ impl IBeatmapsets for ReqwestBeatmapsets {
     }
 
     async fn get_beatmapset(&self, beatmapset_id: u32) -> Result<Beatmapset> {
-        println!("ReqwestBeatmapsets get_beatmapset");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -91,8 +87,6 @@ impl IBeatmapsets for ReqwestBeatmapsets {
     }
 
     async fn download(&self, beatmapset_id: u32) -> Result<()> {
-        println!("ReqwestBeatmapsets download");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
