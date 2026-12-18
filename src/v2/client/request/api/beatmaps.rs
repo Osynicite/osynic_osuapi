@@ -1,4 +1,5 @@
 use crate::error::Result;
+use crate::v2::client::query;
 use crate::v2::client::request::check::check_res;
 use crate::v2::interface::beatmaps::IBeatmaps;
 use crate::v2::model::beatmap::structs::beatmap::Beatmap;
@@ -38,7 +39,7 @@ impl IBeatmaps for ReqwestBeatmaps {
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[("type", pack_type), ("cursor", cursor_string)])
+            .query(&query::beatmap_packs(pack_type, cursor_string))
             .send()
             .await?;
         let response = check_res(res)?;
@@ -61,7 +62,7 @@ impl IBeatmaps for ReqwestBeatmaps {
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[("legacy_only", legacy_only.map(|x| x.to_string()))])
+            .query(&query::beatmap_pack(legacy_only))
             .send()
             .await?;
         let response = check_res(res)?;
@@ -85,7 +86,7 @@ impl IBeatmaps for ReqwestBeatmaps {
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[("checksum", checksum), ("filename", filename), ("id", id)])
+            .query(&query::lookup_beatmap(checksum, filename, id))
             .send()
             .await?;
         let response = check_res(res)?;
@@ -116,11 +117,7 @@ impl IBeatmaps for ReqwestBeatmaps {
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[
-                ("legacy", legacy_only.map(|x| x.to_string())),
-                ("mode", mode.map(|x| x.to_ruleset())),
-                ("mods", mods),
-            ])
+            .query(&query::beatmap_user_score(legacy_only, mode, mods))
             .send()
             .await?;
 
@@ -155,11 +152,7 @@ impl IBeatmaps for ReqwestBeatmaps {
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[
-                ("legacy", legacy_only.map(|x| x.to_string())),
-                ("mode", mode.map(|x| x.to_ruleset())),
-                ("ruleset", ruleset.map(|x| x.to_ruleset())),
-            ])
+            .query(&query::beatmap_user_scores(legacy_only, mode, ruleset))
             .send()
             .await?;
 
@@ -194,12 +187,12 @@ impl IBeatmaps for ReqwestBeatmaps {
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[
-                ("legacy", legacy_only.map(|x| x.to_string())),
-                ("mode", mode.map(|x| x.to_ruleset())),
-                ("mods", mods),
-                ("type", ranking_type),
-            ])
+            .query(&query::beatmap_scores(
+                legacy_only,
+                mode,
+                mods,
+                ranking_type,
+            ))
             .send()
             .await?;
 
@@ -233,11 +226,7 @@ impl IBeatmaps for ReqwestBeatmaps {
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[
-                ("mode", mode.map(|x| x.to_ruleset())),
-                ("mods", mods),
-                ("type", ranking_type),
-            ])
+            .query(&query::solo_scores(mode, mods, ranking_type))
             .send()
             .await?;
 
@@ -294,11 +283,7 @@ impl IBeatmaps for ReqwestBeatmaps {
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
             .header("Authorization", format!("Bearer {}", access_token))
-            .json(&serde_json::json!({
-                "mods": mods,
-                "ruleset": ruleset,
-                "ruleset_id": ruleset_id
-            }))
+            .json(&query::beatmap_attributes_body(mods, ruleset, ruleset_id))
             .send()
             .await?;
 
@@ -316,16 +301,7 @@ impl IBeatmaps for ReqwestBeatmaps {
             let token = self.o_token.read().await;
             token.access_token.clone()
         };
-        // ids%5B%5D=5000992&ids%5B%5D=4457446,只取前50个
-
-        // let params = beatmap_ids.iter().take(50).map(|id| format!("ids%5B%5D={}",id)).collect::<Vec<String>>().join("&");
-        // Vec(&str,&str),左边都是ids[]，右边是id
-        let params = beatmap_ids
-            .iter()
-            .take(50)
-            .map(|id| ("ids[]".to_string(), id.to_string()))
-            .collect::<Vec<(String, String)>>();
-        // println!("{:?}", params);
+        let params = query::beatmap_ids(&beatmap_ids);
 
         let res = self
             .client

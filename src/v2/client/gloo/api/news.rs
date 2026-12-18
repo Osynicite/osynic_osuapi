@@ -1,5 +1,6 @@
 use crate::error::Result;
 use crate::v2::client::gloo::check::check_res;
+use crate::v2::client::query;
 use crate::v2::interface::news::INews;
 use crate::v2::model::news::dtos::response::GetNewsListingResponse;
 use crate::v2::model::news::structs::news::News;
@@ -34,17 +35,7 @@ impl INews for GlooNews {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(limit) = limit {
-            query_params.push(("limit", limit.to_string()));
-        }
-        if let Some(year) = year {
-            query_params.push(("year", year.to_string()));
-        }
-        if let Some(cursor) = cursor_string {
-            query_params.push(("cursor_string", cursor));
-        }
-
+        let query_params = query::news_listing(limit, year, cursor_string);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!("{proxy_url}https://osu.ppy.sh/api/v2/news")

@@ -1,4 +1,5 @@
 use crate::error::Result;
+use crate::v2::client::query;
 use crate::v2::client::request::check::check_res;
 use crate::v2::interface::multiplayer::IMultiplayer;
 use crate::v2::model::oauth::structs::o_token::OToken;
@@ -67,11 +68,7 @@ impl IMultiplayer for ReqwestMultiplayer {
             .header("Accept", "application/json")
             .header("Content-Type", "application/x-www-form-urlencoded")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[
-                ("limit", limit.map(|x| x.to_string())),
-                ("sort", sort.map(|s| s.to_string())),
-                ("cursor", cursor_string.map(|s| s.to_string())),
-            ])
+            .query(&query::multiplayer_scores(limit, sort, cursor_string))
             .send()
             .await?;
 

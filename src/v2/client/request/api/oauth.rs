@@ -1,27 +1,13 @@
 use crate::error::Result;
+use crate::v2::client::oauth_request::TokenRequest;
 use crate::v2::client::request::check::check_res;
 use crate::v2::interface::oauth::IOauth;
 use crate::v2::model::oauth::enums::scope::Scope;
 use crate::v2::model::oauth::structs::o_token::OToken;
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::sync::Arc;
 use tokio::sync::RwLock;
-
-#[derive(Debug, Serialize)]
-struct GetTokenRequest {
-    client_id: u64,
-    client_secret: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    code: Option<String>,
-    grant_type: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    redirect_uri: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    refresh_token: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    scope: Option<String>,
-}
 
 #[derive(Deserialize, Debug)]
 struct GetTokenResponse {
@@ -48,17 +34,8 @@ impl IOauth for ReqwestOauth {
     ) -> Result<OToken> {
         println!("ReqwestOauth get_token_with_code");
 
-        let request = GetTokenRequest {
-            client_id,
-            client_secret: client_secret.to_string(),
-            code: Some(code.to_string()),
-            grant_type: "authorization_code".to_string(),
-            refresh_token: None,
-            redirect_uri: Some(redirect_uri.to_string()),
-            scope: None,
-        };
-
-        println!("{:?}", request);
+        let request =
+            TokenRequest::authorization_code(client_id, client_secret, code, redirect_uri);
 
         // let params = [
         //     ("client_id", client_id.to_string()),
@@ -103,15 +80,7 @@ impl IOauth for ReqwestOauth {
     async fn get_token_without_code(&self, client_id: u64, client_secret: &str) -> Result<OToken> {
         println!("ReqwestOauth get_token_without_code");
 
-        let request = GetTokenRequest {
-            client_id,
-            client_secret: client_secret.to_string(),
-            code: None,
-            grant_type: "client_credentials".to_string(),
-            refresh_token: None,
-            redirect_uri: None,
-            scope: Some(Scope::default().to_string()),
-        };
+        let request = TokenRequest::client_credentials(client_id, client_secret);
 
         let res = self
             .client
@@ -130,7 +99,7 @@ impl IOauth for ReqwestOauth {
             token_type: token_response.token_type,
             expires_in: token_response.expires_in,
             access_token: token_response.access_token,
-            refresh_token: None,
+            refresh_token: token_response.refresh_token,
         };
 
         {
@@ -149,44 +118,25 @@ impl IOauth for ReqwestOauth {
     ) -> Result<OToken> {
         println!("ReqwestOauth refresh_token");
 
-        let access_token = {
-            let token = self.o_token.read().await;
-            token.access_token.clone()
-        };
         let refresh_token = {
             let token = self.o_token.read().await;
             token.refresh_token.clone()
         };
 
-        if refresh_token.is_none() {
+        let Some(refresh_token) = refresh_token else {
             return Err("No refresh token, Please check your authorization type."
                 .to_string()
                 .into());
-        }
-
-        let request = GetTokenRequest {
-            client_id,
-            client_secret: client_secret.to_string(),
-            code: None,
-            refresh_token,
-            grant_type: "refresh_token".to_string(),
-            redirect_uri: None,
-            scope: scope.map(|scopes| {
-                scopes
-                    .iter()
-                    .map(|s| s.to_string())
-                    .collect::<Vec<_>>()
-                    .join("+")
-            }),
         };
+
+        let request =
+            TokenRequest::refresh_token(client_id, client_secret, &refresh_token, scope.as_deref());
 
         let res = self
             .client
             .post("https://osu.ppy.sh/oauth/token")
             .header("Accept", "application/json")
-            .header("Content-Type", "application/json")
-            .header("Authorization", format!("Bearer {}", access_token))
-            .json(&request)
+            .form(&request)
             .send()
             .await?;
 

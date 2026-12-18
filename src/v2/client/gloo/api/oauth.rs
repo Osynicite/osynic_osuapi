@@ -1,5 +1,6 @@
 use crate::error::Result;
 use crate::v2::client::gloo::check::check_res;
+use crate::v2::client::oauth_request::TokenRequest;
 use crate::v2::interface::oauth::IOauth;
 use crate::v2::model::oauth::enums::scope::Scope;
 use crate::v2::model::oauth::structs::o_token::OToken;
@@ -29,9 +30,9 @@ impl IOauth for GlooOauth {
             url.clone()
         };
 
-        let form_data = format!(
-            "client_id={client_id}&client_secret={client_secret}&code={code}&grant_type=authorization_code&redirect_uri={redirect_uri}"
-        );
+        let request =
+            TokenRequest::authorization_code(client_id, client_secret, code, redirect_uri);
+        let form_data = request.encoded()?;
 
         let url = format!("{proxy_url}https://osu.ppy.sh/oauth/token");
 
@@ -62,9 +63,8 @@ impl IOauth for GlooOauth {
             url.clone()
         };
 
-        let form_data = format!(
-            "client_id={client_id}&client_secret={client_secret}&grant_type=client_credentials&scope=public"
-        );
+        let request = TokenRequest::client_credentials(client_id, client_secret);
+        let form_data = request.encoded()?;
 
         let url = format!("{proxy_url}https://osu.ppy.sh/oauth/token");
 
@@ -102,22 +102,19 @@ impl IOauth for GlooOauth {
 
         let refresh_token = {
             let token = self.o_token.lock().unwrap();
-            token.refresh_token.clone().unwrap_or_default()
+            token.refresh_token.clone()
         };
-
-        let scope_str = scope
-            .map(|scopes| {
-                scopes
-                    .iter()
-                    .map(|s| s.to_string())
-                    .collect::<Vec<_>>()
-                    .join(" ")
-            })
-            .unwrap_or_else(|| "public".to_string());
-
-        let form_data = format!(
-            "client_id={client_id}&client_secret={client_secret}&grant_type=refresh_token&refresh_token={refresh_token}&scope={scope_str}"
-        );
+        let refresh_token = match refresh_token {
+            Some(token) if !token.is_empty() => token,
+            _ => {
+                return Err("No refresh token, Please check your authorization type."
+                    .to_string()
+                    .into());
+            }
+        };
+        let request =
+            TokenRequest::refresh_token(client_id, client_secret, &refresh_token, scope.as_deref());
+        let form_data = request.encoded()?;
 
         let url = format!("{proxy_url}https://osu.ppy.sh/oauth/token");
 

@@ -1,4 +1,5 @@
 use crate::error::Result;
+use crate::v2::client::query;
 use crate::v2::client::request::check::check_res;
 use crate::v2::interface::chat::IChat;
 use crate::v2::model::chat::dtos::request::CreateChannelParams;
@@ -106,11 +107,7 @@ impl IChat for ReqwestChat {
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[
-                ("history_since", history_since.map(|s| s.to_string())),
-                ("includes", includes.map(|s| s.join(","))),
-                ("since", since.map(|s| s.to_string())),
-            ])
+            .query(&query::chat_updates(history_since, includes, since))
             .send()
             .await?;
 
