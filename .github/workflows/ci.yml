@@ -3,27 +3,27 @@ name: CI
 on:
   push:
     branches: [ master, main ]
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE'
-      - '.gitignore'
   pull_request:
     branches: [ master, main ]
-    paths-ignore:
-      - '**.md'
-      - 'LICENSE'
-      - '.gitignore'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  checks:
-    name: Checks
+  lint:
+    name: Format, Clippy and Tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install stable toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -36,8 +36,51 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all -- --check
 
-      - name: Check compilation
-        run: cargo check --all-features
+      - name: Clippy (all targets, all features, warnings denied)
+        run: cargo clippy --all-targets --all-features --locked -- -D warnings
 
-      - name: Run clippy
-        run: cargo clippy --all-features -- -D warnings -A clippy::too-many-arguments
+      - name: Test (all features)
+        run: cargo test --all-features --locked
+
+      - name: Test (default features)
+        run: cargo test --locked
+
+  msrv:
+    name: MSRV 1.85.0
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v5
+
+      - name: Install Rust 1.85.0
+        uses: dtolnay/rust-toolchain@1.85.0
+
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check all targets and features
+        run: cargo check --all-targets --all-features --locked
+
+      - name: Test all features
+        run: cargo test --all-features --locked
+
+  wasm:
+    name: WASM (wasm32-unknown-unknown)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v5
+
+      - name: Install stable toolchain with wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check nested wasm crate
+        run: cargo check --manifest-path wasm/Cargo.toml --locked --target wasm32-unknown-unknown
+
+      - name: Check library wasm feature set
+        run: cargo check --no-default-features --features "v1,v2,wasm,export" --locked --target wasm32-unknown-unknown
