@@ -31,7 +31,10 @@ async fn main() -> Result<()> {
         .oauth
         .refresh_token(client_id.parse().unwrap(), &client_secret, None)
         .await?;
-    println!("{:?}", token);
+    println!(
+        "token_type: {}, expires_in: {}",
+        token.token_type, token.expires_in
+    );
     let me = client.users.get_own_data(Some(Mode::Osu), None).await?;
     println!("{:?}", me);
     Ok(())

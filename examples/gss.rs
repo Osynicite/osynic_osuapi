@@ -20,28 +20,3 @@ async fn main() -> Result<()> {
 
     Ok(())
 }
-
-/*
-ReqwestScore get_scores
-
-[Score {
-    score_id: "219374634",
-    score: "1557194",
-    username: "Islatri",
-    count300: "320",
-    count100: "4",
-    count50: "271",
-    countmiss: "1",
-    maxcombo: "230",
-    countkatu: "6",
-    countgeki: "53",
-    perfect: "0",
-    enabled_mods: "0",
-    user_id: "31175842",
-    date: "2024-12-29 13:27:41",
-    rank: "S",
-    pp: "36.7791",
-    replay_available: "1"
-}]
-
-*/

@@ -27,25 +27,3 @@ async fn main() -> Result<()> {
     println!("{:?}", topic);
     Ok(())
 }
-
-/*
-ReqwestForum create_topic
-Error: NetworkError: Response {
-    url: "https://osu.ppy.sh/api/v2/forums/topics",
-    status: 401,
-    headers: {
-        "date": "Mon, 12 May 2025 13:32:40 GMT",
-        "content-type": "application/json",
-        "content-length": "26",
-        "connection": "keep-alive",
-        "cache-control": "no-cache, private",
-        "x-ratelimit-limit": "1200",
-        "x-ratelimit-remaining": "1199",
-        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
-        "cf-cache-status": "DYNAMIC",
-        "x-content-type-options": "nosniff",
-        "server": "cloudflare",
-        "cf-ray": "93ea4891ec9f2ddd-HKG"
-    }
-}
-*/

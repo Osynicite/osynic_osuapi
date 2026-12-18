@@ -19,9 +19,3 @@ async fn main() -> Result<()> {
 
     Ok(())
 }
-
-/*
-ReqwestUserRecent get_user_recent
-[RecentPlay { beatmap_id: "1070639", score: "622070", maxcombo: "253", count50: "1", count100: "1", count300: "62", countmiss: "0", countkatu: "19", countgeki: "79", perfect: "0", enabled_mods: "32768", user_id: "31175842", date: "2025-10-31 05:53:35", rank: "S" }]
-
-*/

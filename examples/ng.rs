@@ -20,26 +20,3 @@ async fn main() -> Result<()> {
     println!("{:?}", notifications);
     Ok(())
 }
-
-/*
-Reqwestnotifications get_notifications
-Error: NetworkError: Response {
-    url: "https://osu.ppy.sh/api/v2/notifications",
-    status: 403,
-    headers: {
-        "date": "Sun, 11 May 2025 15:50:05 GMT",
-        "content-type": "application/json",
-        "transfer-encoding": "chunked",
-        "connection": "keep-alive",
-        "cache-control": "no-cache, private",
-        "x-ratelimit-limit": "1200",
-        "x-ratelimit-remaining": "1199",
-        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
-        "vary": "accept-encoding",
-        "cf-cache-status": "DYNAMIC",
-        "x-content-type-options": "nosniff",
-        "server": "cloudflare",
-        "cf-ray": "93e2d47c5afe3424-HKG"
-    }
-}
-*/

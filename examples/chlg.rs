@@ -20,26 +20,3 @@ async fn main() -> Result<()> {
     println!("{:?}", channels);
     Ok(())
 }
-
-/*
-ReqwestChat get_channel_list
-Error: NetworkError: Response {
-    url: "https://osu.ppy.sh/api/v2/chat/channels",
-    status: 403,
-    headers: {
-        "date": "Mon, 12 May 2025 16:02:32 GMT",
-        "content-type": "application/json",
-        "transfer-encoding": "chunked",
-        "connection": "keep-alive",
-        "cache-control": "no-cache, private",
-        "x-ratelimit-limit": "1200",
-        "x-ratelimit-remaining": "1199",
-        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
-        "vary": "accept-encoding",
-        "cf-cache-status": "DYNAMIC",
-        "x-content-type-options": "nosniff",
-        "server": "cloudflare",
-        "cf-ray": "93eb24157eb78b5a-HKG"
-    }
-}
-*/

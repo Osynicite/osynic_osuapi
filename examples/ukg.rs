@@ -20,8 +20,3 @@ async fn main() -> Result<()> {
     println!("{:?}", kudosu);
     Ok(())
 }
-
-/*
-ReqwestUsers get_user_kudosu
-[]
-*/
