@@ -21,8 +21,6 @@ pub struct ReqwestForum {
 
 impl IForum for ReqwestForum {
     async fn reply_topic(&self, topic: String, body: String) -> Result<ForumPost> {
-        println!("ReqwestForum reply_topic");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -56,8 +54,6 @@ impl IForum for ReqwestForum {
         limit: Option<u32>,
         cursor_string: Option<String>,
     ) -> Result<TopicListing> {
-        println!("ReqwestForum get_topics_listing");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -86,7 +82,6 @@ impl IForum for ReqwestForum {
     }
 
     async fn create_topic(&self, params: CreateTopicParams) -> Result<CreateTopicResponse> {
-        println!("ReqwestForum create_topic");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -113,8 +108,6 @@ impl IForum for ReqwestForum {
         end: Option<String>,
         cursor_string: Option<String>,
     ) -> Result<GetTopicAndPostsResponse> {
-        println!("ReqwestForum get_topic_and_posts");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -148,8 +141,6 @@ impl IForum for ReqwestForum {
     }
 
     async fn edit_topic(&self, topic: String, topic_title: String) -> Result<ForumTopic> {
-        println!("ReqwestForum edit_topic");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -174,8 +165,6 @@ impl IForum for ReqwestForum {
     }
 
     async fn edit_post(&self, post: String, body: String) -> Result<ForumPost> {
-        println!("ReqwestForum edit_post");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -200,8 +189,6 @@ impl IForum for ReqwestForum {
         Ok(forum_post)
     }
     async fn get_forum_listing(&self) -> Result<Forums> {
-        println!("ReqwestForum get_forum_listing");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -224,8 +211,6 @@ impl IForum for ReqwestForum {
     }
 
     async fn get_forum_and_topic(&self, forum: u64) -> Result<GetForumAndTopicsResponse> {
-        println!("ReqwestForum get_forum_and_topic");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

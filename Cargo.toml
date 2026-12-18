@@ -79,3 +79,11 @@ wasm = [
 ]
 not-wasm = ["tokio", "reqwest"]
 export = ["tsify"]
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+clap = { version = "4.5", features = ["derive"] }
+
+[[bin]]
+name = "osynic-osuapi-cli"
+path = "src/main.rs"
+required-features = ["not-wasm"]

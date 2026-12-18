@@ -19,6 +19,7 @@ WebAssembly (`gloo-net`) transports. It is a community project, not an official 
 | API v2 | Supported | Supported | oauth, beatmaps, beatmapsets, changelog, chat, comments, events, forum, matches, multiplayer, news, notifications, rankings, scores, users, wiki, friends |
 | OAuth | Token / refresh / revoke | Token / refresh / revoke | The token endpoint uses form-urlencoded; prefer exchanging tokens on a server for browser apps |
 | Browser WASM | Not applicable | Supported | Needs a CORS proxy prefix; CI only compiles and type-checks for wasm32 |
+| Command-line tool (read-only) | Supported (native) | Not applicable | `osynic-osuapi-cli`; the published 0.1.12 does not include it yet, see "Command line tool" |
 
 Rust 1.85.0 or newer is required (edition 2024). CI runs fmt, strict Clippy and
 all-features/default-features tests on stable and 1.85.0, and checks that the wasm32 target
@@ -76,6 +77,47 @@ async fn main() -> Result<()> {
 Runnable examples live in `examples/` (such as `peppy.rs` and `gb.rs`); they read credentials
 from environment variables and print only summaries. Never commit a real `.env`, access token,
 or response with private data, and do not paste them into an Issue.
+
+## Command line tool
+
+The repository ships a read-only native CLI, `osynic-osuapi-cli`. The published 0.1.12 crate
+on crates.io does **not** include this binary yet; until a release that contains it, install
+from source:
+
+```bash
+cargo install --path . --locked --bin osynic-osuapi-cli
+osynic-osuapi-cli --help
+```
+
+Only after such a release can you use
+`cargo install osynic_osuapi --locked --bin osynic-osuapi-cli`. Credentials are read from
+environment variables, never from command-line arguments: the API v2 `user` and `beatmap`
+commands use `ACCESS_TOKEN`, and the API v1 `user-best` and `user-recent` commands use
+`API_KEY`.
+
+```bash
+export ACCESS_TOKEN=...        # never commit or log this
+osynic-osuapi-cli --json user peppy
+osynic-osuapi-cli --json beatmap 75
+export API_KEY=...
+osynic-osuapi-cli --json user-best peppy --mode osu --limit 5 --offset 0
+osynic-osuapi-cli user-recent peppy --mode taiko --limit 20
+```
+
+- With `--json`, stdout contains exactly one JSON value and notices/errors go to stderr.
+  Exit codes: 0 success, 1 request/input error, 2 usage error.
+- `user-best` / `user-recent` default to `--limit 20`; `0` means every entry in the API window
+  (the v1 limits are 100 and 50). `--offset` is applied locally; past the end it returns an
+  empty `items` array and clamps `offset` to `total`. `total` is the size of the fetched
+  window, not a claim about the server-side total.
+- `--mode` accepts `osu` (alias `standard`), `taiko`, `catch` (alias `fruits`) and `mania`.
+- Every command accepts `--from-json FILE`: a saved API response is deserialized with the
+  library's models and rendered through the same summary code without network access.
+- Running with no arguments in a terminal, or using `osynic-osuapi-cli interactive`, starts a
+  guided menu; both require a TTY, non-TTY calls fail immediately and `--json interactive` is
+  rejected. Commands with arguments never prompt.
+- The CLI performs read-only queries. A `null` value in `--json` means the API did not provide
+  that optional field.
 
 ## WebAssembly quick start
 

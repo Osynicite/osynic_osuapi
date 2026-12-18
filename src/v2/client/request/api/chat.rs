@@ -26,8 +26,6 @@ impl IChat for ReqwestChat {
         history_since: Option<u64>,
         since: Option<u64>,
     ) -> Result<Silences> {
-        println!("ReqwestChat chat_keepalive");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -59,8 +57,6 @@ impl IChat for ReqwestChat {
         is_action: bool,
         uuid: Option<String>,
     ) -> Result<CreateNewPMResponse> {
-        println!("ReqwestChat create_new_pm");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -94,8 +90,6 @@ impl IChat for ReqwestChat {
         includes: Option<Vec<String>>,
         since: Option<u64>,
     ) -> Result<GetUpdatesResponse> {
-        println!("ReqwestChat get_updates");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -125,7 +119,6 @@ impl IChat for ReqwestChat {
         since: Option<u64>,
         until: Option<u64>,
     ) -> Result<Vec<ChatMessage>> {
-        println!("ReqwestChat get_channel_messages");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -156,7 +149,6 @@ impl IChat for ReqwestChat {
         message: String,
         is_action: bool,
     ) -> Result<ChatMessage> {
-        println!("ReqwestChat send_message_to_channel");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -182,7 +174,6 @@ impl IChat for ReqwestChat {
     }
 
     async fn join_channel(&self, channel: String, user: String) -> Result<ChatChannel> {
-        println!("ReqwestChat join_channel");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -204,7 +195,6 @@ impl IChat for ReqwestChat {
     }
 
     async fn leave_channel(&self, channel: String, user: String) -> Result<()> {
-        println!("ReqwestChat leave_channel");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -234,7 +224,6 @@ impl IChat for ReqwestChat {
         channel_id: String,
         message_id: String,
     ) -> Result<()> {
-        println!("ReqwestChat mark_channel_as_read");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -259,7 +248,6 @@ impl IChat for ReqwestChat {
         }
     }
     async fn get_channel_list(&self) -> Result<Vec<ChatChannel>> {
-        println!("ReqwestChat get_channel_list");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -277,7 +265,6 @@ impl IChat for ReqwestChat {
         Ok(channels)
     }
     async fn create_channel(&self, params: CreateChannelParams) -> Result<ChatChannel> {
-        println!("ReqwestChat create_channel");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -296,7 +283,6 @@ impl IChat for ReqwestChat {
         Ok(channel)
     }
     async fn get_channel(&self, channel: String) -> Result<GetChannelResponse> {
-        println!("ReqwestChat get_channel");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

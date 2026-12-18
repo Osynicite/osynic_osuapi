@@ -16,6 +16,9 @@
 - `wasm/examples/`：Vue 3 + Vite 示例，通过 `file:../pkg` 依赖本地构建的 `wasm/pkg`。
 - `examples/`：native 示例，从环境变量读取凭据。
 - `tests/`：离线集成测试与合成夹具。
+- `src/main.rs`：只读原生命令行工具 `osynic-osuapi-cli`；`tests/cli.rs` 用真实子进程测试它的
+  契约。`clap` 只在 `[target.'cfg(not(target_arch = "wasm32"))'.dependencies]`，bin 设
+  `required-features = ["not-wasm"]`，不得进入 wasm32 依赖图。
 
 ## 必须遵守的不变量
 
@@ -40,6 +43,12 @@
 8. **文档按统一规范。** README/AGENTS/CONTRIBUTING/CHANGELOG/Issue/PR 模板为中文、纯 Markdown、
    无装饰性 emoji/HTML 居中；README 中英文同序镜像。`README_EN.md` 的 Rust 示例必须是
    `rust,no_run` 且能编译（它通过 `#![doc = include_str!]` 成为 crate 文档）。
+9. **CLI 契约。** `--json` 时 stdout 只能是单个合法 JSON 值，提示/错误写 stderr；退出码
+   0 成功、1 请求/输入错误、2 clap 用法错误。凭据只从 `ACCESS_TOKEN` / `API_KEY` 环境变量读取，
+   不打印 token、不把 token 放 argv；`--from-json` 与 live 路径共用同一套摘要渲染；
+   `--limit 0` 表示窗口内全部，越界 `--offset` 不得 panic；`interactive` 只在 stdin/stdout 都是
+   TTY 时运行，其他带参调用从不提问。库的请求路径不得 `println!` 到 stdout（用 stderr 日志或
+   不打印），否则会破坏 CLI 的 JSON 契约。
 
 ## 常用命令
 
@@ -52,6 +61,7 @@ cargo test --doc --all-features --locked
 cargo +1.85.0 test --all-features --locked
 cargo check --manifest-path wasm/Cargo.toml --locked --target wasm32-unknown-unknown
 cargo check --no-default-features --features "v1,v2,wasm,export" --locked --target wasm32-unknown-unknown
+cargo test --locked --test cli
 node --test scripts/release-tools.test.mjs
 ```
 
@@ -62,6 +72,8 @@ node --test scripts/release-tools.test.mjs
   或安装可用的 MSVC 工具链。
 - WASM 从源码构建：`cd wasm && wasm-pack build --release --target bundler --out-dir pkg --scope osynicite`，
   再在 `wasm/examples` 运行 `npm ci && npm run build`。
+- wasm 依赖图检查：`cargo tree --target wasm32-unknown-unknown -p osynic-osuapi` 的输出中不能
+  出现 `clap`。安装验证用临时 `--root`：`cargo install --path . --locked --bin osynic-osuapi-cli --root <temp-root>`。
 
 ## 测试策略
 
@@ -73,6 +85,9 @@ node --test scripts/release-tools.test.mjs
   `.env` 曾让执行型 doctest 访问真实 API）。
 - 新开启 `--all-targets` 时会检查 `examples/`；示例里的 `let_unit_value`、`int_plus_one` 等要
   修根因。
+- CLI 由 `tests/cli.rs` 的真实子进程断言；成功路径用合成 JSON + `--from-json`，不依赖网络或
+  真实凭据。覆盖 help/version、每条命令的 JSON 与人类输出、`None` → `null`、`limit 0` /
+  `offset` 越界、模式别名、退出码与 stdout/stderr 分流、非 TTY 的 no-args/interactive 快速失败。
 
 ## 工作方式
 

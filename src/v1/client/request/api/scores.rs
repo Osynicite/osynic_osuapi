@@ -13,8 +13,6 @@ pub struct ReqwestScores {
 
 impl IScores for ReqwestScores {
     async fn get_scores(&self, params: GetScoresParams) -> Result<Vec<Score>> {
-        println!("ReqwestScore get_scores");
-
         let key = {
             let key = self.api_key.read().await;
             key.clone()

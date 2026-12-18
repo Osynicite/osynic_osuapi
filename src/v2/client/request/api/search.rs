@@ -21,8 +21,6 @@ impl ISearch for ReqwestSearch {
         query: Option<String>,
         page: Option<u32>,
     ) -> Result<SearchResponse> {
-        println!("ReqwestSearch search");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

@@ -48,6 +48,15 @@ npm run build
 
 `wasm/pkg/` 是忽略的生成目录，不要提交其中文件或手工修改 `.d.ts`。
 
+修改 CLI（`src/main.rs`）后，`--all-targets` 的 Clippy/测试会编译它。安装验证使用临时 root，
+不要污染本机 Cargo bin 目录：
+
+```bash
+cargo test --locked --test cli
+cargo install --path . --locked --bin osynic-osuapi-cli --root <temp-root>
+<temp-root>/bin/osynic-osuapi-cli --help
+```
+
 ## 测试与夹具
 
 - 新功能或 bug 修复必须带测试；unit 测试与查询/OAuth 构建器放在一起，离线模型夹具位于 `tests/`。
@@ -57,6 +66,9 @@ npm run build
 - README_EN 被 `#![doc = include_str!]` 引入，其中 Rust 示例必须是可编译的 `rust,no_run`；
   不要改回执行型 doctest（本地 `.env` 会让它访问真实 API）。
 - 改 wire 行为时覆盖：None 选项省略、多值参数、特殊字符编码、枚举 wire 值、错误状态。
+- CLI 测试在 `tests/cli.rs`，用真实子进程和合成 API JSON 夹具（`--from-json`），不依赖网络或
+  真实凭据；断言 JSON 的固定 key、退出码以及 stdout/stderr 分流。非 TTY 的 `interactive` 与
+  无参数调用必须立即失败，不能等待输入。
 
 ## 报告 Issue
 

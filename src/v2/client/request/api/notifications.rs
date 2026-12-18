@@ -16,8 +16,6 @@ pub struct ReqwestNotifications {
 
 impl INotifications for ReqwestNotifications {
     async fn get_notifications(&self, max_id: Option<String>) -> Result<GetNotificationsResponse> {
-        println!("ReqwestNotifications get_notifications");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -48,8 +46,6 @@ impl INotifications for ReqwestNotifications {
         &self,
         params: Option<MarkNotificationsRequest>,
     ) -> Result<()> {
-        println!("ReqwestNotifications mark_notifications_as_read");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

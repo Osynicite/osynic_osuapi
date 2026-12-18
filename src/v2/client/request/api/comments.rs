@@ -23,8 +23,6 @@ impl IComments for ReqwestComments {
         parent_id: Option<String>,
         sort: Option<String>,
     ) -> Result<CommentBundle> {
-        println!("ReqwestComments get_comments");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -64,8 +62,6 @@ impl IComments for ReqwestComments {
         parent_id: Option<String>,
         message: Option<String>,
     ) -> Result<CommentBundle> {
-        println!("ReqwestComments post_comment");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -99,8 +95,6 @@ impl IComments for ReqwestComments {
         Ok(comments)
     }
     async fn get_comment(&self, comment: String) -> Result<CommentBundle> {
-        println!("ReqwestComments get_comment");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -126,8 +120,6 @@ impl IComments for ReqwestComments {
         comment: String,
         message: Option<String>,
     ) -> Result<CommentBundle> {
-        println!("ReqwestComments edit_comment");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -152,8 +144,6 @@ impl IComments for ReqwestComments {
         Ok(comments)
     }
     async fn delete_comment(&self, comment: String) -> Result<CommentBundle> {
-        println!("ReqwestComments delete_comment");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -175,8 +165,6 @@ impl IComments for ReqwestComments {
         Ok(comments)
     }
     async fn add_comment_vote(&self, comment: String) -> Result<CommentBundle> {
-        println!("ReqwestComments add_comment_vote");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -201,8 +189,6 @@ impl IComments for ReqwestComments {
         Ok(comments)
     }
     async fn remove_comment_vote(&self, comment: String) -> Result<CommentBundle> {
-        println!("ReqwestComments remove_comment_vote");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

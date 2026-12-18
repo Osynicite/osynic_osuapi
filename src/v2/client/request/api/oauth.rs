@@ -32,8 +32,6 @@ impl IOauth for ReqwestOauth {
         code: &str,
         redirect_uri: &str,
     ) -> Result<OToken> {
-        println!("ReqwestOauth get_token_with_code");
-
         let request =
             TokenRequest::authorization_code(client_id, client_secret, code, redirect_uri);
 
@@ -78,8 +76,6 @@ impl IOauth for ReqwestOauth {
     }
 
     async fn get_token_without_code(&self, client_id: u64, client_secret: &str) -> Result<OToken> {
-        println!("ReqwestOauth get_token_without_code");
-
         let request = TokenRequest::client_credentials(client_id, client_secret);
 
         let res = self
@@ -116,8 +112,6 @@ impl IOauth for ReqwestOauth {
         client_secret: &str,
         scope: Option<Vec<Scope>>,
     ) -> Result<OToken> {
-        println!("ReqwestOauth refresh_token");
-
         let refresh_token = {
             let token = self.o_token.read().await;
             token.refresh_token.clone()
@@ -160,8 +154,6 @@ impl IOauth for ReqwestOauth {
     }
 
     async fn revoke_current_token(&self) -> Result<()> {
-        println!("ReqwestOauth revoke_current_token");
-
         let access_token = &self.o_token.read().await.access_token;
 
         // 创建 DELETE 请求

@@ -15,8 +15,6 @@ pub struct ReqwestWiki {
 
 impl IWiki for ReqwestWiki {
     async fn get_wiki_page(&self, locale: String, path: String) -> Result<WikiPage> {
-        println!("ReqwestWiki get_wiki_page");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

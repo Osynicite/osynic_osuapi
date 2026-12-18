@@ -28,7 +28,6 @@ impl IBeatmaps for ReqwestBeatmaps {
         pack_type: Option<String>,
         cursor_string: Option<String>,
     ) -> Result<BeatmapPacks> {
-        println!("ReqwestBeatmaps get_beatmap_packs");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -51,7 +50,6 @@ impl IBeatmaps for ReqwestBeatmaps {
         pack: String,
         legacy_only: Option<u32>,
     ) -> Result<BeatmapPack> {
-        println!("ReqwestBeatmaps get_beatmap_pack");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -75,7 +73,6 @@ impl IBeatmaps for ReqwestBeatmaps {
         filename: Option<String>,
         id: Option<String>,
     ) -> Result<Beatmap> {
-        println!("ReqwestBeatmaps lookup");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -101,8 +98,6 @@ impl IBeatmaps for ReqwestBeatmaps {
         mode: Option<Mode>,
         mods: Option<String>,
     ) -> Result<BeatmapUserScore> {
-        println!("ReqwestBeatmaps get_user_score");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -136,8 +131,6 @@ impl IBeatmaps for ReqwestBeatmaps {
         mode: Option<Mode>,
         ruleset: Option<Mode>,
     ) -> Result<Scores> {
-        println!("ReqwestBeatmaps get_user_scores");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -171,8 +164,6 @@ impl IBeatmaps for ReqwestBeatmaps {
         mods: Option<String>,
         ranking_type: Option<String>,
     ) -> Result<BeatmapScores> {
-        println!("ReqwestBeatmaps get_scores");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -210,8 +201,6 @@ impl IBeatmaps for ReqwestBeatmaps {
         mods: Option<String>,
         ranking_type: Option<String>,
     ) -> Result<NonLegacyScores> {
-        println!("ReqwestBeatmaps get_solo_scores");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -237,8 +226,6 @@ impl IBeatmaps for ReqwestBeatmaps {
     }
 
     async fn get_beatmap(&self, beatmap_id: u32) -> Result<Beatmap> {
-        println!("ReqwestBeatmaps get_beatmap");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -267,8 +254,6 @@ impl IBeatmaps for ReqwestBeatmaps {
         ruleset: Option<Mode>,
         ruleset_id: Option<i32>,
     ) -> Result<Attributes> {
-        println!("ReqwestBeatmaps get_beatmap_attributes");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -295,8 +280,6 @@ impl IBeatmaps for ReqwestBeatmaps {
     }
 
     async fn get_beatmaps(&self, beatmap_ids: Vec<u32>) -> Result<Beatmaps> {
-        println!("ReqwestBeatmaps get_beatmaps");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

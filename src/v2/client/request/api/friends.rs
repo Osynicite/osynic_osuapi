@@ -15,8 +15,6 @@ pub struct ReqwestFriends {
 
 impl IFriends for ReqwestFriends {
     async fn get_friends(&self) -> Result<Vec<Friend>> {
-        println!("ReqwestFriends get_friends");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -41,8 +39,6 @@ impl IFriends for ReqwestFriends {
         &self,
         x_api_version: Option<String>,
     ) -> Result<Vec<FriendXApiVersion>> {
-        println!("ReqwestFriends get_friends_x_api_version");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

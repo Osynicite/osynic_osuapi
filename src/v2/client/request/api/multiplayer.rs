@@ -18,8 +18,6 @@ pub struct ReqwestMultiplayer {
 
 impl IMultiplayer for ReqwestMultiplayer {
     async fn get_user_high_score(&self, room: String, playlist: u64, user: u64) -> Result<Score> {
-        println!("ReqwestMultiplayer get_user_high_score");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -52,8 +50,6 @@ impl IMultiplayer for ReqwestMultiplayer {
         sort: Option<String>,
         cursor_string: Option<String>,
     ) -> Result<MultiplayerScores> {
-        println!("ReqwestMultiplayer get_scores");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -84,7 +80,6 @@ impl IMultiplayer for ReqwestMultiplayer {
     }
 
     async fn get_score(&self, room: String, playlist: u64, score: u64) -> Result<Score> {
-        println!("ReqwestMultiplayer get_score");
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
@@ -116,8 +111,6 @@ impl IMultiplayer for ReqwestMultiplayer {
         sort: Option<String>,
         type_group: Option<String>,
     ) -> Result<Vec<Room>> {
-        println!("ReqwestMultiplayer get_multiplayer_rooms");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()

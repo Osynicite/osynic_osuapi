@@ -21,8 +21,6 @@ impl IScores for ReqwestScores {
         ruleset: Option<Mode>,
         cursor_string: Option<String>,
     ) -> Result<GetScoresResponse> {
-        println!("ReqwestScores get_beatmapset");
-
         let access_token = {
             let token = self.o_token.read().await;
             token.access_token.clone()
