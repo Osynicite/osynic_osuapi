@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.12] - 2026-12-19
+
 ### Fixed
 
 - 原生（reqwest）V2 客户端查询参数对齐官方 API：`legacy_only`（原 `legacy`）；
@@ -42,6 +44,10 @@
 
 ### Added
 
+- 新增 crates.io + npm 的人工可控 OIDC 发布流水线：单一 Cargo workspace 版本源、
+  `publish.yml` 仅 `workflow_dispatch`、`dry_run` 默认 true、受保护 `release`
+  environment、crates.io Trusted Publishing 与 npm provenance；提供默认 dry-run 的
+  `scripts/trigger-release.mjs` 和发布状态/校验/恢复脚本（见 `RELEASING.md`）。
 - 查询构建器与 OAuth 表单编码的离线单元测试；`tests/` 下的 wire-format 合成夹具覆盖 `Mode`、
   `RankingType`、`ScoreType`、`Scope`、`OToken`、difficulty attributes 与 wiki page。
 - `AGENTS.md`、`CONTRIBUTING.md`、GitHub Issue 表单与 PR 模板。

@@ -37,13 +37,13 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy (all targets, all features, warnings denied)
-        run: cargo clippy --all-targets --all-features --locked -- -D warnings
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
       - name: Test (all features)
-        run: cargo test --all-features --locked
+        run: cargo test --workspace --all-features --locked
 
       - name: Test (default features)
-        run: cargo test --locked
+        run: cargo test --workspace --locked
 
   msrv:
     name: MSRV 1.85.0
@@ -59,10 +59,10 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Check all targets and features
-        run: cargo check --all-targets --all-features --locked
+        run: cargo check --workspace --all-targets --all-features --locked
 
       - name: Test all features
-        run: cargo test --all-features --locked
+        run: cargo test --workspace --all-features --locked
 
   wasm:
     name: WASM (wasm32-unknown-unknown)
@@ -80,7 +80,22 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Check nested wasm crate
-        run: cargo check --manifest-path wasm/Cargo.toml --locked --target wasm32-unknown-unknown
+        run: cargo check -p osynic-osuapi --locked --target wasm32-unknown-unknown
 
       - name: Check library wasm feature set
         run: cargo check --no-default-features --features "v1,v2,wasm,export" --locked --target wasm32-unknown-unknown
+
+  release-tooling:
+    name: Release tooling checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+
+      - name: Run release tooling unit tests
+        run: node --test scripts/release-tools.test.mjs

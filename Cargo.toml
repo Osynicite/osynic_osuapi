@@ -1,16 +1,29 @@
+[workspace]
+members = ["wasm"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.12"
+edition = "2024"
+rust-version = "1.85.0"
+authors = ["Hako Chest <zoneherobrine@gmail.com>"]
+license = "MIT"
+homepage = "https://osynic-osuapi.deno.dev"
+repository = "https://github.com/Osynicite/osynic_osuapi"
+
 [package]
 name = "osynic_osuapi"
-version = "0.1.11"
-edition = "2024"
-authors = ["Hako Chest <zoneherobrine@gmail.com>"]
-rust-version = "1.85.0"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+rust-version.workspace = true
 description = "Rust client for the osu! API v1 and v2 with native (reqwest) and WASM (gloo-net) transports."
 keywords = ["osynic", "osu", "osuapi", "wasm"]
 categories = ["games", "api-bindings"]
-license = "MIT"
-homepage = "https://osynic-osuapi.deno.dev"
+license.workspace = true
+homepage.workspace = true
 documentation = "https://docs.rs/osynic_osuapi"
-repository = "https://github.com/osynicite/osynic_osuapi"
+repository.workspace = true
 
 [dependencies]
 serde = { version = "1.0.228", features = ["derive"] }
