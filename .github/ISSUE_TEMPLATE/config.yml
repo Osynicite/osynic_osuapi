@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: osu! API documentation
+  - name: osu! API 文档
     url: https://osu.ppy.sh/docs/index.html
-    about: Check the official API parameters and response shapes before filing a model bug.
-  - name: osu! API v1 documentation
+    about: 提交模型或参数问题前，先核对官方参数与响应结构。
+  - name: osu! API v1 文档
     url: https://github.com/ppy/osu-api/wiki
-    about: Reference for the legacy v1 endpoints.
-  - name: Contributing guide
+    about: 旧版 v1 端点的参考文档。
+  - name: 贡献指南
     url: https://github.com/Osynicite/osynic_osuapi/blob/master/CONTRIBUTING.md
-    about: Required checks, offline test policy and the pull request checklist.
+    about: 质量门禁、离线测试政策与 Pull Request 检查清单。

@@ -1,76 +1,71 @@
-<!-- markdownlint-disable MD033 MD041 MD045 MD026 -->
-<p align="center" dir="auto">
-    <img width="128" height="128" src="https://s2.loli.net/2025/03/10/GSsjOcHqdtBkyu9.png" alt="OsynicOsuapi logo"/>
-</p>
+# Osynic Osuapi for WebAssembly
 
-<h1 align="center">OsynicOsuapi · WASM bindings</h1>
+[![npm](https://img.shields.io/npm/v/@osynicite/osynic-osuapi)](https://www.npmjs.com/package/@osynicite/osynic-osuapi)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](../LICENSE)
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/@osynicite/osynic-osuapi"><img src="https://img.shields.io/npm/v/@osynicite/osynic-osuapi" alt="npm"/></a>
-  <a href="https://github.com/Osynicite/osynic_osuapi/blob/master/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT license"/></a>
-</p>
+English · [中文](README.md) · [Rust documentation](../README_EN.md)
 
-<p align="center">
-  <a href="README.md">中文</a> · <a href="README_EN.md">English</a> · <a href="../README_EN.md">Rust client</a>
-</p>
+These are the WebAssembly bindings for `osynic_osuapi`. They call the osu! API v1 and v2 from
+the browser through `gloo-net`. Browsers are subject to CORS, so every client must be given a
+proxy prefix that forwards to `https://osu.ppy.sh`.
 
-<hr />
+## Capabilities
 
-This package wraps the Rust `osynic_osuapi` client with `wasm-bindgen`. The API methods are
-directly on the exported client classes; there is no `client.oauth` or `client.users` namespace.
-The generated declarations in `pkg/osynic_osuapi.d.ts` are the source of truth for names and
-TypeScript types.
+| Export / class | Input | Result |
+| --- | --- | --- |
+| `OsynicOsuApiV1GlooClient` | API key | `getBeatmaps`, `getUser`, and other methods return Promises |
+| `OsynicOsuApiV2GlooClient` | `OToken` object | OAuth, beatmaps, users, and other methods return Promises |
+| `toObject()` | none | client state: `api_key`/`proxy_url`, or `o_token`/`proxy_url` |
 
-## Install
+Methods are defined directly on the wrapper in camelCase (such as `getUserByUsername` and
+`setProxyUrl`); there is no `client.oauth` or `client.users` namespace. CI only compiles for
+wasm32 and checks the generated types; it does not run browser integration tests against the
+live API. Some endpoints need the corresponding OAuth scope or account privileges.
+
+## Installation
 
 ```bash
 npm install @osynicite/osynic-osuapi
 ```
 
-Build the package from a checkout instead:
-
-```bash
-cd wasm
-wasm-pack build --release --target bundler --out-dir pkg --scope osynicite
-```
-
-This creates `wasm/pkg` with the package name `@osynicite/osynic-osuapi`. The example app in
-`wasm/examples` depends on that folder through `"@osynicite/osynic-osuapi": "file:../pkg"`:
-
-```bash
-cd wasm/examples
-npm ci
-npm run build
-```
-
-## V2: call the API with a token
+## Usage
 
 ```ts
 import { OsynicOsuApiV2GlooClient } from '@osynicite/osynic-osuapi'
 
-// The constructor takes an OToken object. Date-like fields are plain strings.
 const client = new OsynicOsuApiV2GlooClient({
   access_token: 'YOUR_ACCESS_TOKEN',
   expires_in: 3600,
   refresh_token: null,
   token_type: 'Bearer',
 })
-
-// Browsers cannot call osu.ppy.sh directly (CORS). Pass a proxy prefix here.
 client.setProxyUrl('https://your-cors-proxy.example/')
 
 const user = await client.getUserByUsername('peppy')
-console.log(user.username, user.id, user.join_date)
-
-// wasm-bindgen objects own memory in WASM; release them when done.
+console.log(user.username, user.id)
 client.free()
 ```
 
-`getOwnData(mode?, key?)` and the other methods accept optional arguments as `undefined` or
-`null`. Methods are camel-cased (`getUserByUsername`, `getBeatmapAttributes`, ...), matching the
-declarations bundled with the package.
+V1:
+
+```ts
+import { OsynicOsuApiV1GlooClient } from '@osynicite/osynic-osuapi'
+
+const client = new OsynicOsuApiV1GlooClient('YOUR_V1_API_KEY')
+client.setProxyUrl('https://your-cors-proxy.example/')
+const beatmaps = await client.getBeatmaps({
+  hash: '69f77b0dfe67d288c1bf748f91ceb133',
+})
+console.log(beatmaps.length)
+client.free()
+```
 
 ### Obtaining or refreshing a token
+
+An `OToken` can come from `getTokenWithCode`, `getTokenWithoutCode`, or `refreshToken`; the token
+is stored back in the client for later calls. `client_secret` is visible to anyone who loads the
+page, so do not embed it in a public browser app: exchange tokens on a server and pass the
+resulting token object to the browser.
 
 ```ts
 const client = new OsynicOsuApiV2GlooClient({
@@ -81,66 +76,49 @@ const client = new OsynicOsuApiV2GlooClient({
 })
 client.setProxyUrl('https://your-cors-proxy.example/')
 
-// Client credentials grant. The token is stored in the client for later calls.
 const token = await client.getTokenWithoutCode(
   BigInt('YOUR_CLIENT_ID'),
   'YOUR_CLIENT_SECRET',
 )
-console.log(token.token_type, token.expires_in)
-
-// Refresh (requires a refresh_token from an authorization-code grant).
 const refreshed = await client.refreshToken(
   BigInt('YOUR_CLIENT_ID'),
   'YOUR_CLIENT_SECRET',
   undefined,
 )
+console.log(token.token_type, refreshed.expires_in)
 ```
 
-`client_secret` is visible to anyone who loads a browser application. Do not ship it in a
-public web app; perform authorization-code / client-credentials exchanges on a server (or use a
-server-side token endpoint) and pass the resulting token object to the browser. There is no
-automatic refresh: check `expires_in` yourself and call `refreshToken` or re-authenticate.
+There is no automatic refresh: check `expires_in` yourself and call `refreshToken` or
+re-authenticate. `refreshToken` throws when no refresh token is stored.
 
-## V1: look up a beatmap
-
-```ts
-import { OsynicOsuApiV1GlooClient } from '@osynicite/osynic-osuapi'
-
-const client = new OsynicOsuApiV1GlooClient('YOUR_V1_API_KEY')
-client.setProxyUrl('https://your-cors-proxy.example/')
-
-const beatmaps = await client.getBeatmaps({
-  hash: '69f77b0dfe67d288c1bf748f91ceb133',
-})
-console.log(beatmaps.length, beatmaps[0]?.title)
-
-client.free()
-```
-
-## Types and runtime notes
+## Data and type conventions
 
 - TypeScript types are generated by `tsify`: `Mode` is `"osu" | "taiko" | "fruits" | "mania"`,
-  `RankingType` is `"charts" | "country" | "performance" | "score"`, and so on.
-- Rust `Option<T>` fields appear as `T | null` (the key is present). Dates and timestamps are
-  strings; there are no `Date` objects.
-- Returned models are plain JavaScript objects, not class instances; `toObject()` on a client is
-  an escape hatch that returns the serialized Rust client state (including credentials — do not
-  log it).
-- Call `free()` when you are done with a client (or use JavaScript's `using` declaration).
-- `downloadBeatmapset` / `download` only performs the request and status check in WASM and
-  discards the body. There is no browser file download helper.
-- The CI builds and type-checks the wasm32 target. It does not run a browser integration test
-  against the live osu! API; treat endpoint support as "implemented and type-checked", not
-  "verified against every server response".
-- Some endpoints require OAuth scopes (chat, forum, notifications) or privileged accounts.
+  `RankingType` is `"charts" | "country" | "performance" | "score"`.
+- Rust `Option<T>` fields appear as `T | null` (the key is present); dates and timestamps are
+  strings, not `Date` objects.
+- Returned models are plain JavaScript objects. `toObject()` is an escape hatch that returns the
+  serialized client state, including credentials; do not log it.
+- Call `free()` when done (or use JavaScript's `using` declaration).
+- In WASM, `download` only checks the request status and discards the response body; there is no
+  browser download helper.
+
+## Building from source
+
+```bash
+cd wasm
+wasm-pack build --release --target bundler --out-dir pkg --scope osynicite
+```
+
+`wasm/pkg/` is an ignored generated directory; do not commit or edit it by hand. `wasm/examples/`
+depends on `file:../pkg`; after building `pkg`, run `npm ci && npm run build` in `wasm/examples`.
 
 ## Links
 
-- [Rust client README](../README_EN.md)
-- [Chinese README](README.md)
-- [osu! API documentation](https://osu.ppy.sh/docs/index.html)
+- [Rust documentation](../README_EN.md)
+- [中文 README](README.md)
 - [Contributing guide](../CONTRIBUTING.md)
+- [Changelog](../CHANGELOG.md)
+- [osu! API documentation](https://osu.ppy.sh/docs/index.html)
 
-## License
-
-MIT. See [LICENSE](LICENSE).
+This project is licensed under the [MIT License](../LICENSE).

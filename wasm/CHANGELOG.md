@@ -1,13 +1,18 @@
-# CHANGELOG
+# Changelog
 
-## Unreleased
+## [Unreleased]
 
-- Corrected query/form encoding for the WASM transport: OAuth form bodies are now
-  URL-encoded, refresh without a stored refresh token returns an error, beatmapsets
-  search uses the API parameter names, beatmap attributes are sent as a JSON body,
-  rulesets use lowercase ruleset names and id lists are repeated `ids[]` parameters.
-- Wrapper methods and generated TypeScript types are unchanged in name; see the root
-  `CHANGELOG.md` for the full list of fixes and compatibility notes.
+### Fixed
+
+- 修正 WASM 传输的查询与表单编码：OAuth 表单值做 URL 编码；没有 refresh token 时
+  `refreshToken` 报错；beatmapsets 搜索使用 API 参数名；beatmap attributes 改为 JSON body；
+  ruleset 使用小写名称；id 列表改为重复的 `ids[]` 参数。
+- wrapper 方法与生成的 TypeScript 类型名称未变；完整修复与兼容性说明见根目录
+  [CHANGELOG.md](../CHANGELOG.md)。
+
+### Changed
+
+- WASM README 改为中文主文档 + 英文同序镜像，示例与生成的 `.d.ts` 对齐。
 
 ## 0.1.9
 
