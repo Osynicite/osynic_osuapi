@@ -1,18 +1,17 @@
 [package]
 name = "osynic-osuapi"
-version = "0.1.11"
-edition = "2024"
-rust-version = "1.85.0"
-authors = [
-    "Hako Chest <zoneherobrine@gmail.com>"
-]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
 description = "WebAssembly bindings for the osynic_osuapi Rust client for the osu! API v1 and v2."
 keywords = ["osynic", "osu", "osuapi", "wasm"]
-categories = ["web-programming","wasm"]
-license = "MIT"
-homepage = "https://osynic-osuapi.deno.dev"
+categories = ["web-programming", "wasm"]
+license.workspace = true
+homepage.workspace = true
 documentation = "https://hakochest.github.io/osynic-osuapi"
-repository = "https://github.com/osynicite/osynic_osuapi"
+repository.workspace = true
+publish = false
 
 [package.metadata.wasm-pack.profile.release]
 wasm-opt = false
@@ -21,4 +20,4 @@ wasm-opt = false
 crate-type = ["cdylib"]
 
 [dependencies]
-osynic_osuapi = { path = "..", features = ["v1","v2","wasm","export"], default-features = false }
+osynic_osuapi = { path = "..", features = ["v1", "v2", "wasm", "export"], default-features = false }

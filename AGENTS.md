@@ -11,7 +11,8 @@
 - `src/v2/client/request/`：native（`reqwest` + `tokio`）客户端，特性 `not-wasm`（默认）。
 - `src/v2/client/gloo/`：WASM（`gloo-net`）客户端，特性 `wasm`。
 - `src/wasm.rs`：`wasm-bindgen` 包装类与 TS 类型，特性 `export`。
-- `wasm/`：嵌套 cdylib crate，供 wasm-pack 构建 npm 包；有自己的 `Cargo.lock` 与 README。
+- `wasm/`：同一 Cargo workspace 的 cdylib 成员（`publish = false`），供 wasm-pack 构建 npm
+  包；版本继承 `[workspace.package]`，整个 workspace 共用根 `Cargo.lock`。
 - `wasm/examples/`：Vue 3 + Vite 示例，通过 `file:../pkg` 依赖本地构建的 `wasm/pkg`。
 - `examples/`：native 示例，从环境变量读取凭据。
 - `tests/`：离线集成测试与合成夹具。
@@ -51,10 +52,10 @@ cargo test --doc --all-features --locked
 cargo +1.85.0 test --all-features --locked
 cargo check --manifest-path wasm/Cargo.toml --locked --target wasm32-unknown-unknown
 cargo check --no-default-features --features "v1,v2,wasm,export" --locked --target wasm32-unknown-unknown
+node --test scripts/release-tools.test.mjs
 ```
 
-- `--locked` 必须保留；依赖变化时重建根与 `wasm/` 两个 `Cargo.lock`（wasm 锁不含 reqwest/rustls
-  时不要硬加）。
+- `--locked` 必须保留；依赖变化时重建根 `Cargo.lock`（workspace 共用，不要再创建 `wasm/Cargo.lock`）。
 - `#[allow(clippy::too_many_arguments)]` 只允许在 `src/wasm.rs` 的 `get_ranking` JS ABI 边界，
   并写明原因；不要在 CI 加全局 allow。
 - Windows 没有可用 C 工具链时，`reqwest` 的 `aws-lc-sys` 会编译失败，这是环境问题；用 WSL/Linux
@@ -81,4 +82,8 @@ cargo check --no-default-features --features "v1,v2,wasm,export" --locked --targ
 - CI 运行 fmt、严格 Clippy、all-features/default-features 测试、MSRV 1.85.0 与 wasm32 检查；
   “success”之外还要确认 annotations 为 0。
 - 文档以实际 API 和可复现命令为准；不要加入未经测量的性能数字、绝对兼容性声明或失效链接。
-- 不要手改 `wasm/pkg/` 等生成物，通过 wasm-pack 重新生成；不发布版本，除非有人明确要求走发布流程。
+- 不要手改 `wasm/pkg/` 等生成物，通过 wasm-pack 重新生成。
+- 版本发布只能走人工确认的 [发布流程](RELEASING.md)：先合并版本 PR，再由维护者在 GitHub
+  Actions 手动指定版本并批准 `release` environment；不要在本地手动 `cargo publish` /
+  `npm publish` 绕过审核、Tag 与可恢复性检查。`scripts/trigger-release.mjs` 默认 dry-run，
+  只有显式 `--live` 才请求真实发布，且不会自动批准 environment。

@@ -1,0 +1,290 @@
+name: Publish release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Stable SemVer already committed in Cargo.toml (for example 0.1.6)"
+        required: true
+        type: string
+      dry_run:
+        description: "Validate and build only; do not publish, tag, or create a GitHub Release"
+        required: true
+        default: true
+        type: boolean
+      release_commit:
+        description: "Optional full 40-character commit SHA to resume an interrupted release (must be an ancestor of master)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_VERSION: ${{ inputs.version }}
+  RELEASE_COMMIT: ${{ inputs.release_commit || github.sha }}
+
+jobs:
+  preflight:
+    name: Validate release candidate
+    runs-on: ubuntu-latest
+    outputs:
+      crate_exists: ${{ steps.status.outputs.crate_exists }}
+      npm_exists: ${{ steps.status.outputs.npm_exists }}
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.release_commit || github.sha }}
+          fetch-depth: 0
+
+      - name: Require a manual dispatch from master
+        if: ${{ github.ref != 'refs/heads/master' }}
+        run: |
+          echo "::error::Publish releases only from master; dispatch this workflow with ref=master."
+          exit 1
+
+      - name: Validate optional release commit
+        if: ${{ inputs.release_commit != '' }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${RELEASE_COMMIT}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::release_commit must be a full 40-character lowercase commit SHA."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "${RELEASE_COMMIT}" origin/master; then
+            echo "::error::release_commit ${RELEASE_COMMIT} is not an ancestor of origin/master."
+            exit 1
+          fi
+          test "$(git rev-parse HEAD)" = "${RELEASE_COMMIT}"
+          echo "Resuming release from ${RELEASE_COMMIT}."
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        with:
+          tool: wasm-pack
+
+      - name: Run release tooling tests
+        run: node --test scripts/release-tools.test.mjs
+
+      - name: Inspect requested version and registry state
+        id: status
+        run: node scripts/release-status.mjs "$RELEASE_VERSION"
+
+      - name: Verify Cargo workspace and CHANGELOG version
+        run: node scripts/verify-release.mjs "$RELEASE_VERSION"
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy on the workspace
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+
+      - name: Run workspace tests
+        run: cargo test --workspace --all-features --locked
+
+      - name: Check WASM target
+        run: cargo check -p osynic-osuapi --locked --target wasm32-unknown-unknown
+
+      - name: Dry-run crate packaging
+        run: cargo publish --dry-run --locked -p osynic_osuapi
+
+      - name: Build WASM package
+        run: wasm-pack build --release --target bundler --out-dir pkg --scope osynicite
+        working-directory: wasm
+
+      - name: Normalize npm repository metadata for provenance
+        # Inline so recovery from an older release commit works with the workflow's current code.
+        run: |
+          node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; const p="wasm/pkg/package.json"; const m=JSON.parse(readFileSync(p,"utf8")); m.repository={...(m.repository??{}),type:"git",url:"https://github.com/Osynicite/osynic_osuapi"}; writeFileSync(p, `${JSON.stringify(m,null,2)}\n`);'
+
+      - name: Verify generated npm package
+        run: node scripts/verify-release.mjs "$RELEASE_VERSION" --npm-package wasm/pkg/package.json
+
+      - name: Inspect npm tarball contents
+        run: npm pack --dry-run --json ./pkg
+        working-directory: wasm
+
+  publish:
+    name: Publish crate and npm package
+    needs: preflight
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.release_commit || github.sha }}
+          fetch-depth: 0
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        with:
+          tool: wasm-pack
+
+      - name: Recheck registry state before writing
+        id: status
+        run: node scripts/release-status.mjs "$RELEASE_VERSION"
+
+      - name: Authenticate to crates.io using OIDC
+        if: ${{ steps.status.outputs.crate_exists != 'true' }}
+        id: crates-auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - name: Publish crate
+        if: ${{ steps.status.outputs.crate_exists != 'true' }}
+        run: cargo publish --locked -p osynic_osuapi
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-auth.outputs.token }}
+
+      - name: Build WASM package for npm
+        if: ${{ steps.status.outputs.npm_exists != 'true' }}
+        run: wasm-pack build --release --target bundler --out-dir pkg --scope osynicite
+        working-directory: wasm
+
+      - name: Normalize npm repository metadata for provenance
+        if: ${{ steps.status.outputs.npm_exists != 'true' }}
+        run: |
+          node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; const p="wasm/pkg/package.json"; const m=JSON.parse(readFileSync(p,"utf8")); m.repository={...(m.repository??{}),type:"git",url:"https://github.com/Osynicite/osynic_osuapi"}; writeFileSync(p, `${JSON.stringify(m,null,2)}\n`);'
+
+      - name: Verify generated npm package
+        if: ${{ steps.status.outputs.npm_exists != 'true' }}
+        run: node scripts/verify-release.mjs "$RELEASE_VERSION" --npm-package wasm/pkg/package.json
+
+      - name: Publish npm package
+        id: npm-publish
+        if: ${{ steps.status.outputs.npm_exists != 'true' }}
+        run: npm publish --provenance --access public
+        working-directory: wasm/pkg
+
+      - name: Explain npm OIDC permission failure
+        if: ${{ failure() && steps.npm-publish.outcome == 'failure' }}
+        run: |
+          echo "::error::npm rejected the OIDC publish request. Check the npm Trusted Publisher settings: repository Osynicite/osynic_osuapi, workflow publish.yml, environment release, and especially enable 'Allow npm publish' under Allowed actions. Then rerun this same workflow and version; the already-published crate will be skipped."
+
+  finalize:
+    name: Tag and create GitHub Release
+    needs: [preflight, publish]
+    if: ${{ !cancelled() && !inputs.dry_run && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout sources and tags
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.release_commit || github.sha }}
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+
+      - name: Wait for both registries to contain the version
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            if node scripts/release-status.mjs "$RELEASE_VERSION" --require-published; then
+              echo "Both registries confirmed on attempt ${attempt}."
+              exit 0
+            fi
+            if [ "${attempt}" -lt 30 ]; then
+              echo "Registry propagation pending; retrying in 10 seconds..."
+              sleep 10
+            fi
+          done
+          exit 1
+
+      - name: Create annotated tag if absent via GitHub API
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TAG_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="v${RELEASE_VERSION}"
+          ref_path="repos/${GITHUB_REPOSITORY}/git/ref/tags/${tag}"
+          if ref_json="$(gh api "${ref_path}" 2>/dev/null)"; then
+            object_type="$(jq -r '.object.type' <<<"${ref_json}")"
+            object_sha="$(jq -r '.object.sha' <<<"${ref_json}")"
+            if [ "${object_type}" = "tag" ]; then
+              tagged_commit="$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${object_sha}" --jq '.object.sha')"
+            elif [ "${object_type}" = "commit" ]; then
+              tagged_commit="${object_sha}"
+            else
+              echo "::error::Tag ${tag} has unsupported object type ${object_type}."
+              exit 1
+            fi
+            if [ "${tagged_commit}" != "${RELEASE_COMMIT}" ]; then
+              echo "::error::Tag ${tag} exists at ${tagged_commit}, not at ${RELEASE_COMMIT}."
+              exit 1
+            fi
+            echo "Tag ${tag} already points at this release commit."
+          else
+            tag_payload="$(jq -n \
+              --arg tag "${tag}" \
+              --arg message "Release ${tag}" \
+              --arg sha "${RELEASE_COMMIT}" \
+              '{tag: $tag, message: $message, object: $sha, type: "commit",
+                tagger: {name: "github-actions[bot]",
+                         email: "41898282+github-actions[bot]@users.noreply.github.com",
+                         date: (now | todateiso8601)}}')"
+            tag_object_sha="$(printf '%s' "${tag_payload}" \
+              | gh api "repos/${GITHUB_REPOSITORY}/git/tags" --input - --jq '.sha')"
+            ref_payload="$(jq -n \
+              --arg ref "refs/tags/${tag}" \
+              --arg sha "${tag_object_sha}" \
+              '{ref: $ref, sha: $sha}')"
+            printf '%s' "${ref_payload}" \
+              | gh api "repos/${GITHUB_REPOSITORY}/git/refs" --input - --jq '.ref'
+          fi
+
+      - name: Create GitHub Release with changelog notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="v${RELEASE_VERSION}"
+          if gh release view "${tag}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "GitHub Release ${tag} already exists."
+          else
+            notes="${RUNNER_TEMP}/release-notes.md"
+            node scripts/release-notes.mjs "$RELEASE_VERSION" "${notes}"
+            gh release create "${tag}" --repo "${GITHUB_REPOSITORY}" --verify-tag \
+              --title "${tag}" --notes-file "${notes}"
+          fi

@@ -21,7 +21,7 @@ body:
     attributes:
       label: 版本与提交
       description: crate 版本或 commit SHA；WASM 请写 npm 包版本。
-      placeholder: "0.1.11 / commit abc1234"
+      placeholder: "0.1.12 / commit abc1234"
     validations:
       required: true
   - type: dropdown

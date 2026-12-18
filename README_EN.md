@@ -30,7 +30,7 @@ the official shapes known when they were written and may need updates when the A
 
 ```toml
 [dependencies]
-osynic_osuapi = "0.1.11"
+osynic_osuapi = "0.1.12"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -137,6 +137,7 @@ cargo check --no-default-features --features "v1,v2,wasm,export" --locked --targ
 
 - Contribution workflow: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Coding-agent guide: [AGENTS.md](AGENTS.md)
+- Release process: [RELEASING.md](RELEASING.md)
 - Release notes: [CHANGELOG.md](CHANGELOG.md)
 - WASM bindings: [wasm/README_EN.md](wasm/README_EN.md)
 - Rust API docs: [docs.rs/osynic_osuapi](https://docs.rs/osynic_osuapi)

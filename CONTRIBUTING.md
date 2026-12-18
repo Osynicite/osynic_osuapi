@@ -88,6 +88,13 @@ npm run build
 - 不提交性能数字，除非附带可复现的基准方法和环境说明。
 - 文档遵循仓库的统一风格：中文、纯 Markdown、无装饰性 emoji/HTML；README 中英文同序同步。
 
+## 发布版本
+
+发布必须由维护者人工指定版本并经过 `release` environment 审批，**普通 PR 合并不会发布**。
+版本准备、`workflow_dispatch` 试跑/正式发布、Trusted Publishing 配置与失败恢复步骤见
+[RELEASING.md](RELEASING.md)。不要直接在本地执行 `cargo publish` 或 `npm publish`。
+修改 `scripts/release-tools.mjs` 或相关脚本后请运行 `node --test scripts/release-tools.test.mjs`。
+
 ## License
 
 提交贡献即表示你同意按仓库的 [MIT License](LICENSE) 授权你的贡献。接口设计参考的 `rosu-v2`

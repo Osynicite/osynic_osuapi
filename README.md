@@ -29,7 +29,7 @@ OAuth scope 或更高的账号权限，未对线上服务实际调用。响应�
 
 ```toml
 [dependencies]
-osynic_osuapi = "0.1.11"
+osynic_osuapi = "0.1.12"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -129,6 +129,7 @@ cargo check --no-default-features --features "v1,v2,wasm,export" --locked --targ
 
 - 贡献流程：[CONTRIBUTING.md](CONTRIBUTING.md)
 - 编码 Agent 指引：[AGENTS.md](AGENTS.md)
+- 发布流程：[RELEASING.md](RELEASING.md)
 - 变更记录：[CHANGELOG.md](CHANGELOG.md)
 - WASM 绑定：[wasm/README.md](wasm/README.md)
 - Rust API：[docs.rs/osynic_osuapi](https://docs.rs/osynic_osuapi)
