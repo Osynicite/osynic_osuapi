@@ -1,61 +1,78 @@
 name: Bug report
-description: Report incorrect behavior in the native or WASM client
-title: "fix: "
-labels:
-  - bug
+description: 报告请求编码、模型解析、WASM 绑定或文档中的可复现问题
+title: "[Bug]: "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a bug. **Redact** tokens, client secrets, `.env` contents and
-        private player data. Paste only the smallest synthetic request/response that
-        reproduces the problem.
-  - type: textarea
-    id: problem
-    attributes:
-      label: What happened?
-      description: What did you expect, and what happened instead?
-      placeholder: The client sends ... but the API expects ...
-    validations:
-      required: true
-  - type: textarea
-    id: reproduce
-    attributes:
-      label: Minimal reproduction
-      description: Code, request parameters, or a synthetic JSON fixture. Remove secrets.
-      render: rust
-    validations:
-      required: true
-  - type: dropdown
-    id: target
-    attributes:
-      label: Target
-      options:
-        - Native (default features, reqwest)
-        - WASM (wasm feature / npm package, gloo-net)
-        - Both
-        - Models / documentation only
-    validations:
-      required: true
-  - type: input
-    id: version
-    attributes:
-      label: Crate / npm version
-      placeholder: 0.1.11
-    validations:
-      required: true
-  - type: textarea
-    id: verification
-    attributes:
-      label: Verification commands and output
-      description: For example `cargo test --all-features --locked` or the failing request status.
-      render: shell
+        感谢反馈。请勿上传 token、client_secret、`.env` 或包含个人信息的真实 API 响应；优先提供最小合成参数或脱敏步骤。
   - type: checkboxes
     id: checks
     attributes:
-      label: Checks
+      label: 提交前确认
       options:
-        - label: I removed all credentials and private data from this report.
+        - label: 我已搜索现有 Issue，没有找到重复报告。
           required: true
-        - label: I searched existing issues for the same problem.
+        - label: 我没有在报告中附带凭据、真实玩家数据或其他敏感信息。
           required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本与提交
+      description: crate 版本或 commit SHA；WASM 请写 npm 包版本。
+      placeholder: "0.1.11 / commit abc1234"
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: 受影响部分
+      options:
+        - Rust API（native，reqwest）
+        - WASM / TypeScript 绑定（gloo-net）
+        - 模型 / serde
+        - 文档或示例
+        - CI / 构建 / 发布
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 操作系统、rustc 版本；WASM 请写浏览器、打包器及版本。
+      placeholder: "Windows 11, rustc 1.85.0, stable"
+    validations:
+      required: true
+  - type: input
+    id: endpoint
+    attributes:
+      label: 端点 / 模块与请求参数
+      description: 例如 GET /beatmaps/{beatmap}/scores/users/{user}、query 参数或 Rust 接口名；不要填 token。
+      placeholder: "GET /events?cursor_string=..."
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 给出最小且可重复的操作步骤或 Rust/TS 代码片段（已脱敏）。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果与错误信息
+      description: 粘贴完整错误或 panic 信息（先确认其中没有个人数据或 token）。
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 可能相关的版本边界、官方文档链接、排查记录或拟议修复。

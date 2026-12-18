@@ -1,51 +1,49 @@
-name: Feature or maintenance request
-description: Suggest a new endpoint, capability, test or documentation improvement
-title: "feat: "
-labels:
-  - enhancement
+name: Feature request
+description: 建议新端点、新能力、测试或文档改进
+title: "[Feature]: "
+labels: ["enhancement"]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: Problem or gap
-      description: What can't you do today? Link the API documentation or source line if relevant.
+      label: 问题或缺口
+      description: 现在不能做什么？可附官方文档或代码行号。
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed scope
-      description: What should change, and what is explicitly out of scope?
+      label: 建议范围
+      description: 应该改什么，明确不做什么。
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance criteria
-      description: How can a reviewer verify this is done? Use a short checklist.
+      label: 验收标准
+      description: 评审如何确认完成？用简短清单。
       placeholder: |
-        - [ ] Offline test covers ...
-        - [ ] CHANGELOG updated
+        - [ ] 离线测试覆盖 ...
+        - [ ] CHANGELOG 已更新
     validations:
       required: true
   - type: dropdown
     id: area
     attributes:
-      label: Area
+      label: 领域
       options:
-        - Native client (reqwest)
-        - WASM client (gloo-net)
-        - Models / serde
-        - Tests / CI
-        - Documentation / Agent tooling
-        - Example application
-        - Other
+        - Rust API / 模型
+        - WASM / TypeScript 绑定
+        - 测试 / CI
+        - 文档 / Agent 基础设施
+        - 示例应用
+        - 其他
     validations:
       required: true
   - type: checkboxes
     id: checks
     attributes:
-      label: Checks
+      label: 确认
       options:
-        - label: This request contains no credentials or private player data.
+        - label: 本请求不包含凭据或私人玩家数据。
           required: true

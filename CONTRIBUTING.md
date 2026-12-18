@@ -1,39 +1,44 @@
-# Contributing
+# Contributing to Osynic Osuapi
 
-Thanks for helping maintain `osynic_osuapi`. This document covers the development environment,
-the required checks and the rules for test data and security-sensitive changes.
+感谢你愿意改进这个项目。本文覆盖开发环境、质量门禁和提交要求；使用编码 Agent 时也请先读
+[AGENTS.md](AGENTS.md)。
 
-## Environment
+## 开发环境
 
-- Rust **1.85.0 or newer** (the crate's `rust-version`; edition 2024). CI runs an MSRV job on
-  1.85.0 and a stable Clippy/format job.
-- `rustfmt` and `clippy` components: `rustup component add rustfmt clippy`.
-- For the WASM crate: `rustup target add wasm32-unknown-unknown` and
-  [wasm-pack](https://rustwasm.github.io/wasm-pack/) (`cargo install wasm-pack`).
-- For the example application: Node.js 22+ and npm (the committed lockfile is the reference).
-- On Windows, compiling the native client needs a working MSVC C toolchain (or use WSL/Linux):
-  `reqwest`'s rustls backend builds `aws-lc-sys` with `cl`.
+- Rust 1.85.0 或更高版本（项目 MSRV 为 1.85.0，edition 2024）。
+- 可选：`wasm32-unknown-unknown` target 与 `wasm-pack`，用于构建 WASM。
+- 可选：Node.js 与 npm，用于运行 `wasm/examples/` 示例。
 
-## Required commands
+```bash
+git clone https://github.com/Osynicite/osynic_osuapi.git
+cd osynic_osuapi
+git switch -c fix/short-description
+```
+
+## 提交前检查
+
+在仓库根目录执行，CI 使用同一组命令：
 
 ```bash
 cargo fmt --all -- --check
 cargo clippy --all-targets --all-features --locked -- -D warnings
 cargo test --all-features --locked
-cargo test --locked
 cargo test --doc --all-features --locked
+```
 
-# MSRV
+MSRV 与 WASM 目标（安装工具链/后执行）：
+
+```bash
 cargo +1.85.0 test --all-features --locked
-
-# WASM
 cargo check --manifest-path wasm/Cargo.toml --locked --target wasm32-unknown-unknown
 cargo check --no-default-features --features "v1,v2,wasm,export" --locked --target wasm32-unknown-unknown
 ```
 
-WASM package + example (the example needs `wasm/pkg` to exist):
+如果修改了 `wasm/README*.md`、`src/wasm.rs` 或示例，还应构建 WASM 包并检查生成的类型定义：
 
 ```bash
+rustup target add wasm32-unknown-unknown
+# 仅在未安装时运行：cargo install wasm-pack
 cd wasm
 wasm-pack build --release --target bundler --out-dir pkg --scope osynicite
 cd examples
@@ -41,54 +46,49 @@ npm ci
 npm run build
 ```
 
-CI runs the same commands in separate jobs (stable, MSRV 1.85.0, wasm32). Do not add a global
-`-A` for a lint to make CI pass. If a signature is constrained by the JS ABI, put a narrowly
-scoped, commented `#[allow(...)]` on that item.
+`wasm/pkg/` 是忽略的生成目录，不要提交其中文件或手工修改 `.d.ts`。
 
-## Test fixtures and offline policy
+## 测试与夹具
 
-- All tests under `tests/` and unit tests must be **offline**. Do not read `.env`, call
-  `osu.ppy.sh`, depend on the current date, or require a real account.
-- Build synthetic fixtures: fixed strings, explicit `Some`/`None`, the version or enum
-  boundaries you are testing, and malformed inputs for negative cases.
-- Existing coverage: query builders and OAuth form payloads (unit tests), wire values for
-  `Mode` / `RankingType` / `ScoreType` / `Scope`, `OToken`, difficulty attributes and
-  `WikiPage` (`tests/serde_contract.rs`).
-- A read-only smoke test against a real local response may be run by hand to gain confidence,
-  but never commit its data and never present it as a general compatibility guarantee.
+- 新功能或 bug 修复必须带测试；unit 测试与查询/OAuth 构建器放在一起，离线模型夹具位于 `tests/`。
+- 优先使用合成 JSON/参数，不依赖真实 API 响应、网络、当前日期、`.env` 或游戏安装。
+- 真实响应可能包含玩家名、成绩、简介等个人信息，**不要**把它作为 Issue 附件、测试夹具或提交内容。
+- 报告请求编码/解析问题时，提供最小参数或手写合成 JSON，并说明预期与实际结果。
+- README_EN 被 `#![doc = include_str!]` 引入，其中 Rust 示例必须是可编译的 `rust,no_run`；
+  不要改回执行型 doctest（本地 `.env` 会让它访问真实 API）。
+- 改 wire 行为时覆盖：None 选项省略、多值参数、特殊字符编码、枚举 wire 值、错误状态。
 
-## Reporting bugs securely
+## 报告 Issue
 
-- Never paste `client_secret`, access/refresh tokens, authorization codes, `.env` contents, or
-  full real API responses into an Issue or PR. Replace them with `REDACTED`.
-- For an API/deserialization bug, include the endpoint, request parameters (without secrets),
-  the error message, the crate version, and the smallest **synthetic** JSON that reproduces it.
-- For a token/log leak, redact the value and say which field/line printed it.
+使用仓库的 Issue 表单，尽量包含：
 
-## Pull request checklist
+1. 复现所用的 crate 版本 / commit、Rust 或浏览器环境；
+2. 受影响的端点或模块、请求参数（已脱敏）；
+3. 最小输入、复现步骤、预期结果与实际错误信息；
+4. 已尝试的排查方式。不要提供 access token、client_secret、`.env` 或真实玩家数据。
 
-- [ ] Linked Issue(s) with `Fixes #N`; the change stays within the Issue's scope.
-- [ ] Tests added/updated for the behavior (or a reason why none are possible).
-- [ ] `cargo fmt --all -- --check` passes.
-- [ ] `cargo clippy --all-targets --all-features --locked -- -D warnings` passes.
-- [ ] `cargo test --all-features --locked` and default-feature tests pass.
-- [ ] MSRV 1.85.0 and wasm32 checks pass if dependencies or WASM code changed.
-- [ ] `CHANGELOG.md` (and `wasm/CHANGELOG.md` if the wrapper is affected) has an Unreleased entry.
-- [ ] Wire-level compatibility changes are called out in the PR description.
-- [ ] No `.env`, token, real player data, or generated file (`target/`, `wasm/pkg/`,
-      `node_modules/`, `dist/`) is staged.
-- [ ] `git diff --check` is clean.
+安全敏感问题如果涉及凭据处理或未公开的个人数据，请只描述必要信息，避免公开可利用细节。
 
-## Code conventions
+## Pull Request
 
-- Conventional Commits, e.g. `fix(client): use cursor_string for events pagination`.
-- Prefer shared pure builders in `src/v2/client/query.rs` / `oauth_request.rs` over duplicating
-  request logic between native and gloo clients.
-- Keep trait and `wasm-bindgen` method names stable; the generated
-  `wasm/pkg/osynic_osuapi.d.ts` is part of the public surface.
-- Use `Mode::to_ruleset()` (or serde) for API values, never `Mode::to_string()` in requests.
+- 一个 PR 聚焦一个主题，并在描述中写 `Fixes #<issue>` / `Closes #<issue>`。
+- 说明行为变化、兼容性影响以及你执行过的验证命令。
+- 涉及请求编码/模型时，确认 native 与 gloo 两侧、测试和文档一起更新。
+- 保持现有公共 API 的兼容性；如必须破坏兼容，明确写在 PR 描述和 `CHANGELOG.md` 中。
+- 等待 CI 的 `Format, Clippy and Tests`、`MSRV 1.85.0` 和 `WASM (wasm32-unknown-unknown)` 任务
+  通过后再合并。
+
+## 代码风格
+
+- 运行 `cargo fmt`；保持 `clippy -D warnings` 通过，不加全局 allow（JS ABI 边界可在函数上窄范围
+  允许并说明原因）。
+- 查询/表单/JSON body 用共享纯函数构建器，不在 native 与 gloo 各写一份。
+- 不在请求构建或不可信输入路径使用 `unwrap`/`expect`；错误返回 `Error`。
+- 新增公开类型/函数应有简洁 rustdoc；注释解释原因而非复述代码。
+- 不提交性能数字，除非附带可复现的基准方法和环境说明。
+- 文档遵循仓库的统一风格：中文、纯 Markdown、无装饰性 emoji/HTML；README 中英文同序同步。
 
 ## License
 
-By contributing you agree that your contributions are licensed under the repository's MIT
-license.
+提交贡献即表示你同意按仓库的 [MIT License](LICENSE) 授权你的贡献。接口设计参考的 `rosu-v2`
+许可证文本位于 [licenses/LICENSE-rosu-v2](licenses/LICENSE-rosu-v2)。

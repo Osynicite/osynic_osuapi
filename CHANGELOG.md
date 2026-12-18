@@ -1,67 +1,54 @@
-# CHANGELOG
+# Changelog
 
-## Unreleased
+## [Unreleased]
 
 ### Fixed
 
-- Native (reqwest) V2 client query parameters now match the osu! API: `legacy_only`
-  (was `legacy`), `cursor_string` (was `cursor`) for events / matches / multiplayer /
-  news / scores / beatmap packs, repeated `includes[]`, `message_formats[]` and `ids[]`
-  (was comma-joined single values), and beatmap attributes are sent as a JSON body by
-  both transports.
-- WASM (gloo-net) V2 client: beatmapsets search uses the API parameter names (`q`, `c`,
-  `m`, ...) instead of the Rust field names; rulesets are sent as `osu` / `taiko` /
-  `fruits` / `mania` (not `Osu` / ...); beatmap and user id lists are sent as repeated
-  `ids[]` parameters.
-- OAuth: token refresh is sent as `application/x-www-form-urlencoded` on both
-  transports (native used JSON), scopes are space-separated, and WASM form bodies are
-  URL-encoded. WASM refresh now returns an error when the stored token has no
-  refresh token. The client-credentials exchange keeps a `refresh_token` if the server
-  returns one.
-- OAuth: removed the debug print of the token request (it contained `client_secret`,
-  `code`, `refresh_token`); the request's `Debug` output is redacted. Token examples no
-  longer print the full token.
-- Native and WASM clients now share pure query builders (`v2::client::query`) and a
-  shared OAuth form payload (`v2::client::oauth_request`), preventing the transports
-  from drifting apart again.
+- 原生（reqwest）V2 客户端查询参数对齐官方 API：`legacy_only`（原 `legacy`）；
+  events / matches / multiplayer / news / scores / beatmap packs 使用 `cursor_string`
+  （原 `cursor`）；`includes[]`、`message_formats[]`、`ids[]` 改为重复的多值参数（原为逗号拼接）；
+  beatmap attributes 在两种传输中都改为 JSON body。
+- WASM（gloo-net）V2 客户端：beatmapsets 搜索使用 API 参数名（`q`、`c`、`m` 等）而不是 Rust
+  字段名；ruleset 发送 `osu` / `taiko` / `fruits` / `mania`（不是 `Osu` 等）；beatmap 与 user 的
+  id 列表改为重复的 `ids[]` 参数。
+- OAuth：两种传输的 token refresh 都使用 `application/x-www-form-urlencoded`（native 原用
+  JSON），scope 用空格分隔，WASM 表单值做 URL 编码；WASM 在存储的 token 没有 refresh token
+  时返回错误；client-credentials 响应若带 `refresh_token` 会保留。
+- OAuth：移除 token 请求的调试打印（其中含 `client_secret`、`code`、`refresh_token`），
+  `TokenRequest` 的 `Debug` 已脱敏；示例不再打印完整 token。
+- 原生与 WASM 共用纯函数查询构建器（`v2::client::query`）与 OAuth 表单负载
+  （`v2::client::oauth_request`），避免两种传输再次漂移。
+- 清理 `examples/`：删除调试脚本 `e.rs` / `ee.rs`，移除 72 个示例末尾内嵌的真实 API 响应
+  转储，并修复示例中的 Clippy 错误。
 
 ### Changed
 
-- `changelog` listing / lookup no longer force `message_formats=html,markdown`; when the
-  argument is `None` the field is omitted and the server uses its documented default
-  (both formats).
-- Native beatmap attributes requests omit unset body fields instead of sending `null`.
-- Removed unused dependencies `chrono` and `urlencoding`; both `Cargo.lock` files were
-  regenerated.
-- Updated locked runtime dependencies for open Dependabot alerts: `rustls` 0.23.46,
-  `rustls-webpki` 0.103.17, `quinn-proto` 0.11.15 and `rand` 0.9.3 (with the corresponding
-  `aws-lc-rs` / `aws-lc-sys` transitive updates).
-- Examples: deleted the debug-only `e.rs` / `ee.rs` scripts, stripped embedded real API
-  response dumps from 72 examples, and fixed the remaining `clippy` findings so that
-  `cargo clippy --all-targets` can run as a gate.
-- CI now runs `cargo test --all-features --locked`, default-feature tests, strict
-  `cargo clippy --all-targets --all-features --locked -- -D warnings`, an MSRV 1.85.0
-  job and a wasm32 check. The global `too_many_arguments` clippy suppression was
-  replaced by a scoped allow on the JS-ABI wrapper method.
+- `changelog` listing / lookup 不再强制 `message_formats=html,markdown`；参数为 `None` 时省略
+  该字段，由服务端使用文档默认值（两种格式都返回）。
+- 原生 beatmap attributes 请求省略未设置的 body 字段，不再发送 `null`。
+- 移除未使用的依赖 `chrono` 与 `urlencoding`，并重建根与 `wasm/` 的 `Cargo.lock`。
+- 更新锁定的运行时依赖以关闭 Dependabot 告警：`rustls` 0.23.46、`rustls-webpki` 0.103.17、
+  `quinn-proto` 0.11.15、`rand` 0.9.3（含 `aws-lc-rs` / `aws-lc-sys` 的传递更新）。
+- CI 现在运行 `cargo test --all-features --locked`、default-features 测试、严格的
+  `cargo clippy --all-targets --all-features --locked -- -D warnings`、MSRV 1.85.0 作业与
+  wasm32 检查；全局的 `too_many_arguments` 压制改为 JS ABI wrapper 方法上的窄范围 allow。
+- 按 `Osynicite/.github` 文档规范与 `osynic_osudb` 的参照风格统一文档：README 改为纯 Markdown
+  （无 HTML 居中、装饰性 emoji 与目录），中英文同序；AGENTS/CONTRIBUTING、Issue 表单、PR 模板
+  与 CHANGELOG 改为中文同结构。
+- 删除不被引用且已过时的架构文档 `plantuml.md`（英文、emoji、“所有端点已实现和测试”等不实声明）。
+- 兼容性说明：未修改公共 Rust 方法签名，`OToken` 额外 derive `PartialEq`；`message_formats`
+  默认行为与 attributes 的 `null` → 省略是 wire 级行为变化；`Scope::Delegrate` 仍是
+  `delegate` scope 的 Rust/TypeScript 变体名。
 
 ### Added
 
-- Offline unit tests for query builders and OAuth form encoding, and `tests/`
-  wire-format fixtures for `Mode`, `RankingType`, `ScoreType`, `Scope`, `OToken`,
-  difficulty attributes and wiki pages.
-- `AGENTS.md`, `CONTRIBUTING.md`, GitHub issue forms and a pull request template.
-- Support matrix, feature documentation and known limitations in both READMEs; the
-  WASM READMEs now use the methods that are actually exported by `wasm-bindgen`.
-- `wasm/examples` depends on the locally built `file:../pkg` package and has a committed
-  `package-lock.json`; its build no longer imports removed/missing Rollup plugins.
-
-### Compatibility
-
-- No public Rust method signatures were changed. `OToken` additionally derives
-  `PartialEq`.
-- `message_formats` defaults and null-vs-omitted optional fields in the native beatmap
-  attributes request are wire-level behavior changes described above.
-- `Scope::Delegrate` remains the Rust/TypeScript variant name for the `delegate` scope.
+- 查询构建器与 OAuth 表单编码的离线单元测试；`tests/` 下的 wire-format 合成夹具覆盖 `Mode`、
+  `RankingType`、`ScoreType`、`Scope`、`OToken`、difficulty attributes 与 wiki page。
+- `AGENTS.md`、`CONTRIBUTING.md`、GitHub Issue 表单与 PR 模板。
+- 中英文 README 的支持范围矩阵、特性说明与已知限制；WASM README 使用 `wasm-bindgen` 实际导出
+  的方法名。
+- `wasm/examples` 依赖本地构建的 `file:../pkg` 包并提交 `package-lock.json`；构建不再引入
+  已移除或缺失的 Rollup 插件。
 
 ## 0.1.11
 
