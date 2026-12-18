@@ -33,6 +33,9 @@
 - Native beatmap attributes requests omit unset body fields instead of sending `null`.
 - Removed unused dependencies `chrono` and `urlencoding`; both `Cargo.lock` files were
   regenerated.
+- Updated locked runtime dependencies for open Dependabot alerts: `rustls` 0.23.46,
+  `rustls-webpki` 0.103.17, `quinn-proto` 0.11.15 and `rand` 0.9.3 (with the corresponding
+  `aws-lc-rs` / `aws-lc-sys` transitive updates).
 - Examples: deleted the debug-only `e.rs` / `ee.rs` scripts, stripped embedded real API
   response dumps from 72 examples, and fixed the remaining `clippy` findings so that
   `cargo clippy --all-targets` can run as a gate.
