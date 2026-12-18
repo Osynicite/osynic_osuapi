@@ -1,5 +1,6 @@
 use crate::error::Result;
 use crate::v2::client::gloo::check::check_res;
+use crate::v2::client::query;
 use crate::v2::interface::users::IUsers;
 use crate::v2::model::beatmap::structs::beatmap_playcount::BeatmapPlaycount;
 use crate::v2::model::beatmapset::structs::beatmapset::Beatmapset;
@@ -406,17 +407,7 @@ impl IUsers for GlooUsers {
             url.clone()
         };
 
-        let ids_string = ids
-            .iter()
-            .map(|id| id.to_string())
-            .collect::<Vec<_>>()
-            .join(",");
-
-        let mut query_params = vec![("ids[]", ids_string)];
-        if let Some(include_variant) = include_variant_statistics {
-            query_params.push(("include_variant_statistics", include_variant.to_string()));
-        }
-
+        let query_params = query::users(&ids, include_variant_statistics);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = format!("{proxy_url}https://osu.ppy.sh/api/v2/users?{query_string}");
 

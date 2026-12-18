@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@osynicite/osynic-osuapi": "0.1.9",
+    "@osynicite/osynic-osuapi": "file:../pkg",
     "lucide-vue-next": "^1.0.0",
     "vue": "^3.5.32"
   },
@@ -18,11 +18,9 @@
     "@vitejs/plugin-vue": "^6.0.5",
     "@vue/tsconfig": "^0.9.1",
     "prettier": "3.8.1",
-    "rollup-plugin-visualizer": "^7.0.1",
     "tailwindcss": "^4.2.2",
     "typescript": "~6.0.2",
     "vite": "^8.0.7",
-    "vite-plugin-top-level-await": "^1.6.0",
     "vite-plugin-wasm": "^3.6.0",
     "vue-tsc": "^3.2.6"
   }

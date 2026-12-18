@@ -1248,6 +1248,9 @@ impl OsynicOsuApiV2GlooClient {
 
     /// Get Ranking API
     #[wasm_bindgen(js_name = getRanking)]
+    // The JS wrapper mirrors the endpoint's positional arguments; keeping the signature
+    // stable is more important than the lint threshold for this ABI boundary.
+    #[allow(clippy::too_many_arguments)]
     pub async fn get_ranking(
         &self,
         mode: Mode,

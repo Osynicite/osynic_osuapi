@@ -1,4 +1,5 @@
 use crate::error::Result;
+use crate::v2::client::query;
 use crate::v2::client::request::check::check_res;
 use crate::v2::interface::scores::IScores;
 use crate::v2::model::mode::enums::mode::Mode;
@@ -33,10 +34,7 @@ impl IScores for ReqwestScores {
             .header("Accept", "application/json")
             .header("Content-Type", "application/x-www-form-urlencoded")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[
-                ("ruleset", ruleset.map(|x| x.to_ruleset())),
-                ("cursor", cursor_string.map(|x| x.to_string())),
-            ])
+            .query(&query::scores(ruleset, cursor_string))
             .send()
             .await?;
 

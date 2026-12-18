@@ -1,4 +1,5 @@
 use crate::error::Result;
+use crate::v2::client::query;
 use crate::v2::client::request::check::check_res;
 use crate::v2::interface::users::IUsers;
 use crate::v2::model::beatmap::structs::beatmap_playcount::BeatmapPlaycount;
@@ -404,14 +405,7 @@ impl IUsers for ReqwestUsers {
             token.access_token.clone()
         };
 
-        // let params = [("ids", ids), ("include_variant_statistics", include_variant_statistics)];
-
-        let ids_params = ids
-            .iter()
-            .take(50)
-            .map(|id| ("ids[]".to_string(), id.to_string()))
-            .collect::<Vec<(String, String)>>();
-        let ivs_params = [("include_variant_statistics", include_variant_statistics)];
+        let params = query::users(&ids, include_variant_statistics);
 
         let res = self
             .client
@@ -419,8 +413,7 @@ impl IUsers for ReqwestUsers {
             .header("Accept", "application/json")
             .header("Content-Type", "application/x-www-form-urlencoded")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&ids_params)
-            .query(&ivs_params)
+            .query(&params)
             .send()
             .await?;
 

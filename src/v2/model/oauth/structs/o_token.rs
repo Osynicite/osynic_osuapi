@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 #[cfg_attr(feature = "export", derive(tsify::Tsify))]
 #[cfg_attr(feature = "export", tsify(into_wasm_abi, from_wasm_abi))]
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct OToken {
     pub access_token: String,
     pub expires_in: u32,

@@ -15,6 +15,9 @@ async fn main() -> Result<()> {
         .oauth
         .get_token_with_code(client_id.parse()?, &client_secret, &code, &redirect_uri)
         .await?;
-    println!("{:?}", token);
+    println!(
+        "token_type: {}, expires_in: {}",
+        token.token_type, token.expires_in
+    );
     Ok(())
 }

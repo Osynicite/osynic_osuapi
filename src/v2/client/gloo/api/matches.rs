@@ -1,5 +1,6 @@
 use crate::error::Result;
 use crate::v2::client::gloo::check::check_res;
+use crate::v2::client::query;
 use crate::v2::interface::matches::IMatches;
 use crate::v2::model::matches::dtos::response::{GetMatchResponse, GetMatchesListingResponse};
 use crate::v2::model::oauth::structs::o_token::OToken;
@@ -33,17 +34,7 @@ impl IMatches for GlooMatches {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(limit) = limit {
-            query_params.push(("limit", limit.to_string()));
-        }
-        if let Some(sort) = sort {
-            query_params.push(("sort", sort));
-        }
-        if let Some(cursor) = cursor_string {
-            query_params.push(("cursor_string", cursor));
-        }
-
+        let query_params = query::matches_listing(limit, sort, cursor_string);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!("{proxy_url}https://osu.ppy.sh/api/v2/matches")
@@ -82,17 +73,7 @@ impl IMatches for GlooMatches {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(before) = before {
-            query_params.push(("before", before.to_string()));
-        }
-        if let Some(after) = after {
-            query_params.push(("after", after.to_string()));
-        }
-        if let Some(limit) = limit {
-            query_params.push(("limit", limit.to_string()));
-        }
-
+        let query_params = query::match_lookup(before, after, limit);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!("{proxy_url}https://osu.ppy.sh/api/v2/matches/{match_id}")

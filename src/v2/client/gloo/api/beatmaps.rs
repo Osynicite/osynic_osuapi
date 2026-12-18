@@ -1,5 +1,6 @@
 use crate::error::Result;
 use crate::v2::client::gloo::check::check_res;
+use crate::v2::client::query;
 use crate::v2::interface::beatmaps::IBeatmaps;
 use crate::v2::model::beatmap::structs::beatmap::Beatmap;
 use crate::v2::model::beatmap::structs::beatmaps::Beatmaps;
@@ -41,14 +42,7 @@ impl IBeatmaps for GlooBeatmaps {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(pack_type) = pack_type {
-            query_params.push(("type", pack_type));
-        }
-        if let Some(cursor) = cursor_string {
-            query_params.push(("cursor", cursor));
-        }
-
+        let query_params = query::beatmap_packs(pack_type, cursor_string);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!("{proxy_url}https://osu.ppy.sh/api/v2/beatmaps/packs")
@@ -85,11 +79,7 @@ impl IBeatmaps for GlooBeatmaps {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(legacy) = legacy_only {
-            query_params.push(("legacy_only", legacy.to_string()));
-        }
-
+        let query_params = query::beatmap_pack(legacy_only);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!("{proxy_url}https://osu.ppy.sh/api/v2/beatmaps/packs/{pack}")
@@ -127,17 +117,7 @@ impl IBeatmaps for GlooBeatmaps {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(checksum) = checksum {
-            query_params.push(("checksum", checksum));
-        }
-        if let Some(filename) = filename {
-            query_params.push(("filename", filename));
-        }
-        if let Some(id) = id {
-            query_params.push(("id", id));
-        }
-
+        let query_params = query::lookup_beatmap(checksum, filename, id);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!("{proxy_url}https://osu.ppy.sh/api/v2/beatmaps/lookup")
@@ -177,17 +157,7 @@ impl IBeatmaps for GlooBeatmaps {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(legacy) = legacy_only {
-            query_params.push(("legacy_only", legacy.to_string()));
-        }
-        if let Some(mode) = mode {
-            query_params.push(("mode", mode.to_ruleset()));
-        }
-        if let Some(mods) = mods {
-            query_params.push(("mods", mods));
-        }
-
+        let query_params = query::beatmap_user_score(legacy_only, mode, mods);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!(
@@ -231,17 +201,7 @@ impl IBeatmaps for GlooBeatmaps {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(legacy) = legacy_only {
-            query_params.push(("legacy_only", legacy.to_string()));
-        }
-        if let Some(mode) = mode {
-            query_params.push(("mode", mode.to_ruleset()));
-        }
-        if let Some(ruleset) = ruleset {
-            query_params.push(("ruleset", ruleset.to_string()));
-        }
-
+        let query_params = query::beatmap_user_scores(legacy_only, mode, ruleset);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!(
@@ -285,20 +245,7 @@ impl IBeatmaps for GlooBeatmaps {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(legacy) = legacy_only {
-            query_params.push(("legacy_only", legacy.to_string()));
-        }
-        if let Some(mode) = mode {
-            query_params.push(("mode", mode.to_ruleset()));
-        }
-        if let Some(mods) = mods {
-            query_params.push(("mods", mods));
-        }
-        if let Some(ranking_type) = ranking_type {
-            query_params.push(("type", ranking_type));
-        }
-
+        let query_params = query::beatmap_scores(legacy_only, mode, mods, ranking_type);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!("{proxy_url}https://osu.ppy.sh/api/v2/beatmaps/{beatmap_id}/scores")
@@ -339,17 +286,7 @@ impl IBeatmaps for GlooBeatmaps {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(mode) = mode {
-            query_params.push(("mode", mode.to_ruleset()));
-        }
-        if let Some(mods) = mods {
-            query_params.push(("mods", mods));
-        }
-        if let Some(ranking_type) = ranking_type {
-            query_params.push(("type", ranking_type));
-        }
-
+        let query_params = query::solo_scores(mode, mods, ranking_type);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!("{proxy_url}https://osu.ppy.sh/api/v2/beatmaps/{beatmap_id}/solo-scores")
@@ -384,13 +321,7 @@ impl IBeatmaps for GlooBeatmaps {
             url.clone()
         };
 
-        let ids_string = beatmap_ids
-            .iter()
-            .map(|id| id.to_string())
-            .collect::<Vec<_>>()
-            .join(",");
-
-        let query_params = vec![("ids", ids_string)];
+        let query_params = query::beatmap_ids(&beatmap_ids);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = format!("{proxy_url}https://osu.ppy.sh/api/v2/beatmaps?{query_string}");
 
@@ -452,32 +383,14 @@ impl IBeatmaps for GlooBeatmaps {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(mods) = mods {
-            for mod_name in mods {
-                query_params.push(("mods[]", mod_name));
-            }
-        }
-        if let Some(ruleset) = ruleset {
-            query_params.push(("ruleset", ruleset.to_string()));
-        }
-        if let Some(ruleset_id) = ruleset_id {
-            query_params.push(("ruleset_id", ruleset_id.to_string()));
-        }
-
-        let query_string = serde_urlencoded::to_string(&query_params)?;
-        let url = if query_string.is_empty() {
-            format!("{proxy_url}https://osu.ppy.sh/api/v2/beatmaps/{beatmap_id}/attributes")
-        } else {
-            format!(
-                "{proxy_url}https://osu.ppy.sh/api/v2/beatmaps/{beatmap_id}/attributes?{query_string}"
-            )
-        };
+        let url = format!("{proxy_url}https://osu.ppy.sh/api/v2/beatmaps/{beatmap_id}/attributes");
+        let body = query::beatmap_attributes_body(mods, ruleset, ruleset_id);
 
         let res = Request::post(&url)
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
             .header("Authorization", &format!("Bearer {access_token}"))
+            .body(body.to_string())?
             .send()
             .await?;
 

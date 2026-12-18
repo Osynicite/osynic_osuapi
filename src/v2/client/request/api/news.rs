@@ -1,4 +1,5 @@
 use crate::error::Result;
+use crate::v2::client::query;
 use crate::v2::client::request::check::check_res;
 use crate::v2::interface::news::INews;
 use crate::v2::model::news::dtos::response::GetNewsListingResponse;
@@ -34,11 +35,7 @@ impl INews for ReqwestNews {
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[
-                ("limit", limit.map(|x| x.to_string())),
-                ("year", year.map(|s| s.to_string())),
-                ("cursor", cursor_string.map(|s| s.to_string())),
-            ])
+            .query(&query::news_listing(limit, year, cursor_string))
             .send()
             .await?;
 

@@ -1,5 +1,6 @@
 use crate::error::Result;
 use crate::v2::client::gloo::check::check_res;
+use crate::v2::client::query;
 use crate::v2::interface::multiplayer::IMultiplayer;
 use crate::v2::model::oauth::structs::o_token::OToken;
 use crate::v2::model::room::structs::room::Room;
@@ -66,17 +67,7 @@ impl IMultiplayer for GlooMultiplayer {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(limit) = limit {
-            query_params.push(("limit", limit.to_string()));
-        }
-        if let Some(sort) = sort {
-            query_params.push(("sort", sort));
-        }
-        if let Some(cursor) = cursor_string {
-            query_params.push(("cursor_string", cursor));
-        }
-
+        let query_params = query::multiplayer_scores(limit, sort, cursor_string);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!("{proxy_url}https://osu.ppy.sh/api/v2/rooms/{room}/playlist/{playlist}/scores")

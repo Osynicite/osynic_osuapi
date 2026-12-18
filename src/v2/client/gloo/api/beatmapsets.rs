@@ -30,8 +30,8 @@ impl IBeatmapsets for GlooBeatmapsets {
             url.clone()
         };
 
-        // Convert search params to query string
-        let query_string = serde_urlencoded::to_string(&params)?;
+        // Convert the public search params to the short API parameter names (q, c, m, ...).
+        let query_string = serde_urlencoded::to_string(params.build_params())?;
         let url = format!("{proxy_url}https://osu.ppy.sh/api/v2/beatmapsets/search?{query_string}");
 
         let res = Request::get(&url)

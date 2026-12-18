@@ -1,5 +1,6 @@
 use crate::error::Result;
 use crate::v2::client::gloo::check::check_res;
+use crate::v2::client::query;
 use crate::v2::interface::changelog::IChangelog;
 use crate::v2::model::changelog::structs::build::ChanglogBuild;
 use crate::v2::model::changelog::structs::changelog::ChangelogListing;
@@ -63,25 +64,7 @@ impl IChangelog for GlooChangelog {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(from) = from {
-            query_params.push(("from", from));
-        }
-        if let Some(max_id) = max_id {
-            query_params.push(("max_id", max_id.to_string()));
-        }
-        if let Some(stream) = stream {
-            query_params.push(("stream", stream));
-        }
-        if let Some(to) = to {
-            query_params.push(("to", to));
-        }
-        if let Some(message_formats) = message_formats {
-            for format in message_formats {
-                query_params.push(("message_formats[]", format));
-            }
-        }
-
+        let query_params = query::changelog_listing(from, max_id, stream, to, message_formats);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!("{proxy_url}https://osu.ppy.sh/api/v2/changelog")
@@ -119,16 +102,7 @@ impl IChangelog for GlooChangelog {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(key) = key {
-            query_params.push(("key", key));
-        }
-        if let Some(message_formats) = message_formats {
-            for format in message_formats {
-                query_params.push(("message_formats[]", format));
-            }
-        }
-
+        let query_params = query::changelog_lookup(key, message_formats);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!("{proxy_url}https://osu.ppy.sh/api/v2/changelog/{changelog}")

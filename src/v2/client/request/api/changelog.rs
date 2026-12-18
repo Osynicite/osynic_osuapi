@@ -1,4 +1,5 @@
 use crate::error::Result;
+use crate::v2::client::query;
 use crate::v2::client::request::check::check_res;
 use crate::v2::interface::changelog::IChangelog;
 use crate::v2::model::changelog::structs::build::ChanglogBuild;
@@ -66,18 +67,13 @@ impl IChangelog for ReqwestChangelog {
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[
-                ("from", from.map(|s| s.to_string())),
-                ("max_id", max_id.map(|s| s.to_string())),
-                ("stream", stream.map(|s| s.to_string())),
-                ("to", to.map(|s| s.to_string())),
-                (
-                    "message_formats",
-                    message_formats
-                        .map(|v| v.join(","))
-                        .or(Some("html,markdown".to_string())),
-                ),
-            ])
+            .query(&query::changelog_listing(
+                from,
+                max_id,
+                stream,
+                to,
+                message_formats,
+            ))
             .send()
             .await?;
 
@@ -112,15 +108,7 @@ impl IChangelog for ReqwestChangelog {
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[
-                ("key", key.map(|x| x.to_string())),
-                (
-                    "message_formats",
-                    message_formats
-                        .map(|v| v.join(","))
-                        .or(Some("html,markdown".to_string())),
-                ),
-            ])
+            .query(&query::changelog_lookup(key, message_formats))
             .send()
             .await?;
 

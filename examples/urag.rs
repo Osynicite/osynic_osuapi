@@ -23,8 +23,3 @@ async fn main() -> Result<()> {
     println!("{:?}", recent);
     Ok(())
 }
-
-/*
-ReqwestUsers get_user_recent_activity
-[]
-*/

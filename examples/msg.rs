@@ -23,26 +23,3 @@ async fn main() -> Result<()> {
     println!("{:?}", rooms);
     Ok(())
 }
-
-/*
-ReqwestMultiplayer get_score
-Error: NetworkError: Response {
-    url: "https://osu.ppy.sh/api/v2/rooms/1354141/playlist/16008432/scores/4830949128",
-    status: 403,
-    headers: {
-        "date": "Mon, 12 May 2025 07:21:25 GMT",
-        "content-type": "application/json",
-        "transfer-encoding": "chunked",
-        "connection": "keep-alive",
-        "cache-control": "no-cache, private",
-        "x-ratelimit-limit": "1200",
-        "x-ratelimit-remaining": "1199",
-        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
-        "vary": "accept-encoding",
-        "cf-cache-status": "DYNAMIC",
-        "x-content-type-options": "nosniff",
-        "server": "cloudflare",
-        "cf-ray": "93e828bd1c30978a-HKG"
-    }
-}
-*/

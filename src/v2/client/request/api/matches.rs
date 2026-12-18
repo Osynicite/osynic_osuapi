@@ -1,4 +1,5 @@
 use crate::error::Result;
+use crate::v2::client::query;
 use crate::v2::client::request::check::check_res;
 use crate::v2::interface::matches::IMatches;
 use crate::v2::model::matches::dtos::response::{GetMatchResponse, GetMatchesListingResponse};
@@ -33,11 +34,7 @@ impl IMatches for ReqwestMatches {
             .header("Accept", "application/json")
             .header("Content-Type", "application/x-www-form-urlencoded")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[
-                ("limit", limit.map(|x| x.to_string())),
-                ("sort", sort.map(|s| s.to_string())),
-                ("cursor", cursor_string.map(|s| s.to_string())),
-            ])
+            .query(&query::matches_listing(limit, sort, cursor_string))
             .send()
             .await?;
 
@@ -71,11 +68,7 @@ impl IMatches for ReqwestMatches {
             .header("Accept", "application/json")
             .header("Content-Type", "application/x-www-form-urlencoded")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[
-                ("before", before.map(|x| x.to_string())),
-                ("after", after.map(|x| x.to_string())),
-                ("limit", limit.map(|x| x.to_string())),
-            ])
+            .query(&query::match_lookup(before, after, limit))
             .send()
             .await?;
 

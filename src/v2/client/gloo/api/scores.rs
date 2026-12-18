@@ -1,5 +1,6 @@
 use crate::error::Result;
 use crate::v2::client::gloo::check::check_res;
+use crate::v2::client::query;
 use crate::v2::interface::scores::IScores;
 use crate::v2::model::mode::enums::mode::Mode;
 use crate::v2::model::oauth::structs::o_token::OToken;
@@ -33,14 +34,7 @@ impl IScores for GlooScores {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(ruleset) = ruleset {
-            query_params.push(("ruleset", ruleset.to_string()));
-        }
-        if let Some(cursor_string) = cursor_string {
-            query_params.push(("cursor_string", cursor_string));
-        }
-
+        let query_params = query::scores(ruleset, cursor_string);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!("{proxy_url}https://osu.ppy.sh/api/v2/scores")

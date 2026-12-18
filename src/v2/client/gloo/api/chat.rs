@@ -1,5 +1,6 @@
 use crate::error::Result;
 use crate::v2::client::gloo::check::check_res;
+use crate::v2::client::query;
 use crate::v2::interface::chat::IChat;
 use crate::v2::model::chat::dtos::request::CreateChannelParams;
 use crate::v2::model::chat::dtos::response::{
@@ -128,19 +129,7 @@ impl IChat for GlooChat {
             url.clone()
         };
 
-        let mut query_params = Vec::new();
-        if let Some(history_since) = history_since {
-            query_params.push(("history_since", history_since.to_string()));
-        }
-        if let Some(includes) = includes {
-            for include in includes {
-                query_params.push(("includes[]", include));
-            }
-        }
-        if let Some(since) = since {
-            query_params.push(("since", since.to_string()));
-        }
-
+        let query_params = query::chat_updates(history_since, includes, since);
         let query_string = serde_urlencoded::to_string(&query_params)?;
         let url = if query_string.is_empty() {
             format!("{proxy_url}https://osu.ppy.sh/api/v2/chat/updates")

@@ -1,4 +1,5 @@
 use crate::error::Result;
+use crate::v2::client::query;
 use crate::v2::client::request::check::check_res;
 use crate::v2::interface::events::IEvents;
 use crate::v2::model::event::dtos::response::GetEventsResponse;
@@ -32,10 +33,7 @@ impl IEvents for ReqwestEvents {
             .header("Accept", "application/json")
             .header("Content-Type", "application/x-www-form-urlencoded")
             .header("Authorization", format!("Bearer {}", access_token))
-            .query(&[
-                ("sort", sort.map(|s| s.to_string())),
-                ("cursor", cursor_string.map(|s| s.to_string())),
-            ])
+            .query(&query::events(sort, cursor_string))
             .send()
             .await?;
 

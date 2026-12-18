@@ -1,169 +1,150 @@
-<!-- markdownlint-disable MD033 MD041 MD045 MD026-->
+<!-- markdownlint-disable MD033 MD041 MD045 MD026 -->
 <p align="center" dir="auto">
-    <img width="128" height="128" src="https://s2.loli.net/2025/03/10/GSsjOcHqdtBkyu9.png" alt="logo"/>
+    <img width="128" height="128" src="https://s2.loli.net/2025/03/10/GSsjOcHqdtBkyu9.png" alt="OsynicOsuapi logo"/>
 </p>
 
-<h1 align="center" tabindex="-1" class="heading-element" dir="auto">OsynicOsuapi</h1>
+<h1 align="center">OsynicOsuapi</h1>
 
 <p align="center">
-  <a href="https://www.rust-lang.org/" target="_blank"><img src="https://img.shields.io/badge/Rust-1.85%2B-blue"/></a>
-  <a href="https://crates.io/crates/osynic_osuapi" target="_blank"><img src="https://img.shields.io/crates/v/osynic_osuapi"/></a>
-  <a href="https://docs.rs/osynic_osuapi" target="_blank"><img src="https://img.shields.io/docsrs/osynic_osuapi/0.1.11"/></a>
-  <a href="https://www.npmjs.com/package/@osynicite/osynic-osuapi" target="_blank"><img src="https://img.shields.io/npm/v/@osynicite/osynic-osuapi"/></a>
-  <a href="https://www.npmjs.com/package/@osynicite/osynic-osuapi" target="_blank"><img src="https://img.shields.io/npm/dm/@osynicite/osynic-osuapi"/></a>
-  <a href="https://hakochest.github.io/osynic-osuapi/" target="_blank"><img src="https://img.shields.io/badge/Typedoc-Documentation-blue"/></a>
-  <a href="https://osynic-osuapi.deno.dev" target="_blank"><img src="https://img.shields.io/badge/Deno-white?logo=deno&logoColor=black"/></a>
-  <a href="https://github.com/osynicite/osynic_osuapi" target="_blank"><img src="https://img.shields.io/badge/License-MIT-green.svg"/></a>
-  <a href="https://discord.gg/DRnZSES3BC" target="_blank"><img src="https://img.shields.io/badge/chat-discord-7289da.svg"/></a>
-  <a href="https://github.com/osynicite" target="_blank"><img src="https://img.shields.io/badge/buy%20me-a%20coffee-orange.svg?style=flat-square"/></a>
+  <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-1.85%2B-blue" alt="Rust 1.85+"/></a>
+  <a href="https://crates.io/crates/osynic_osuapi"><img src="https://img.shields.io/crates/v/osynic_osuapi" alt="crates.io"/></a>
+  <a href="https://docs.rs/osynic_osuapi"><img src="https://img.shields.io/docsrs/osynic_osuapi" alt="docs.rs"/></a>
+  <a href="https://www.npmjs.com/package/@osynicite/osynic-osuapi"><img src="https://img.shields.io/npm/v/@osynicite/osynic-osuapi" alt="npm"/></a>
+  <a href="https://github.com/Osynicite/osynic_osuapi/blob/master/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT license"/></a>
 </p>
 
 <p align="center">
-    🚀 High Performance · 🏗️ Well Structured · 🔧 Highly Extensible<br/>
-    Complete Rust osu! API client library supporting both WASM and Native environments
+  A Rust client for the osu! API v1 and v2, with native (<code>reqwest</code>) and WebAssembly (<code>gloo-net</code>) transports.
 </p>
 
 <p align="center">
-  <a href="README.md">🇨🇳 中文</a> ·
-  <a href="README_EN.md">🇺🇸 English</a>
+  <a href="README.md">中文</a> · <a href="README_EN.md">English</a> · <a href="wasm/README_EN.md">WASM bindings</a> · <a href="CONTRIBUTING.md">Contributing</a> · <a href="AGENTS.md">Agent guide</a>
 </p>
 
 <hr />
 
-# 📚 Table of Contents
+## Contents
 
-- [📄 OSU!API Official Documentation](#-osuapi-official-documentation)
-- [🧻 API Experience Website](#-api-experience-website)
-- [✨ Features](#-features)
-- [🚀 Quick Start](#-quick-start)
-- [🍕 API Checklist](#-api-checklist)
-- [❤️ Acknowledgements](#️-acknowledgements)
-- [⚠️ Special Attention](#️-special-attention)
-- [🤝 Contribution Guidelines](#-contribution-guidelines)
-- [📜 License](#-license)
+- [Overview](#overview)
+- [Support matrix](#support-matrix)
+- [Install](#install)
+- [Rust usage](#rust-usage)
+- [WASM usage](#wasm-usage)
+- [Feature flags](#feature-flags)
+- [Development and verification](#development-and-verification)
+- [Known limitations](#known-limitations)
+- [License and acknowledgements](#license-and-acknowledgements)
 
-# 📄 OSU!API Official Documentation
+## Overview
 
-- [V1 Documentation](https://github.com/ppy/osu-api/wiki)
-- [V2 Documentation](https://osu.ppy.sh/docs/index.html)
+`osynic_osuapi` is a client library for the osu! API:
 
-# 🧻 [API Experience Website](https://osynic-osuapi.deno.dev/)
+- typed request parameter builders and response models for API v1 and v2;
+- the same interface traits implemented by two transports: `reqwest` (native, feature
+  `not-wasm`) and `gloo-net` (browser/WASM, feature `wasm`);
+- optional `tsify`-generated TypeScript types and `wasm-bindgen` wrapper classes
+  (`feature = "export"`) for JavaScript consumers.
 
-[![OSUAPIV1EN.png](https://s2.loli.net/2025/11/05/qTHoNL69icrlJgA.png)](https://osynic-osuapi.deno.dev/)
+This is a community project, not an official osu! product. The osu! API is not frozen: its
+response models change over time, so a response that used to deserialize may start failing
+until the model is updated. Bug reports with the endpoint and a redacted response are welcome.
 
-## Website Features
+## Support matrix
 
-**🌐 Online Experience**: An online demonstration platform for `osynic_osuapi` built with the [leptos](https://www.leptos.dev/) framework
+| Target | Cargo feature set | Transport | Verified by CI |
+| --- | --- | --- | --- |
+| Native (Rust 1.85.0+) | default: `v1`, `v2`, `not-wasm` | `reqwest` + rustls | `cargo fmt`, strict Clippy, `cargo test` (all features and default features), MSRV 1.85.0 check/test |
+| Browser / WASM (Rust side) | `default-features = false`, `v1`, `v2`, `wasm`, `export` | `gloo-net` | `cargo check` for `wasm32-unknown-unknown` on the `wasm` crate and the library feature set |
+| Models / query builders only | `default-features = false`, `v1`, `v2` | none | builds; pure helper unit tests |
 
-**✨ Core Features**:
+The WASM test job compiles the code; it does not run a browser integration test against the
+live osu! API. Native doctests and unit tests are offline.
 
-- WASM client demonstrations for both V1 and V2 APIs
-- Network requests based on [gloo-net](https://crates.io/crates/gloo-net)
-- CORS cross-origin issue resolution via [osynic-cors.deno.dev](https://osynic-cors.deno.dev) proxy
-- Multi-language support: Chinese, English, Japanese, Korean, German, French, Russian
+### API coverage (implemented modules)
 
-**🚀 Deployment**: Deployed on [osynic-osuapi.deno.dev](https://osynic-osuapi.deno.dev/) using [Deno](https://deno.dev)
+| Area | Rust interface modules | Notes |
+| --- | --- | --- |
+| API v1 | `v1::interface::{beatmap, user, multiplayer, replay, scores}` | Legacy API: beatmaps, user, best/recent scores, match, scores, replay |
+| OAuth | `v2::interface::oauth` | authorization code, client credentials, refresh, revoke |
+| Beatmaps / Beatmapsets | `v2::interface::{beatmaps, beatmapsets}` | packs, lookup, scores, attributes, search, beatmapset, download |
+| Changelog | `v2::interface::changelog` | build, listing, lookup |
+| Chat / Comments / Forum | `v2::interface::{chat, comments, forum}` | chat and forum need the corresponding OAuth scopes |
+| Events / Matches / Multiplayer / News | `v2::interface::{events, matches, multiplayer, news}` | cursor pagination via `cursor_string` |
+| Notifications / Friends | `v2::interface::{notifications, friends}` | authorization code tokens need the relevant scopes |
+| Rankings / Scores / Users / Wiki | `v2::interface::{ranking, scores, users, wiki}` | typed response models |
 
-> **💡 Technical Note**: Due to browser CORS restrictions, WASM clients need to access the osu! API through a proxy server
+Some endpoints require OAuth scopes or privileged accounts and were therefore only type-checked,
+not exercised against the live service. The method-level source of truth is the interface
+traits under `src/v2/interface/` (and their `Reqwest*` / `Gloo*` implementations).
 
-# ✨ Features
-
-- **🔄 Complete API Support**: Full support for all V1 endpoints + most V2 endpoints (except undocumented interfaces)
-- **🌐 WASM Compatibility**: WebAssembly support for both V1 and V2 interfaces, enabling direct use in web applications
-- **🏗️ Well-Architected**: Three-layer module design based on `client`, `interface`, and `model` for easy extension and maintenance
-- **📖 Comprehensive Examples**: Rich example code and response data in the `examples` directory, see [API Checklist](#-api-checklist)
-- **🎓 Example-Driven Learning**: Quick start by viewing example code or running `cargo run --example example_name`
-
-# 🚀 Quick Start
-
-## Step 1: Apply for OSU! API Authorization
-
-Visit your [osu! settings page](https://osu.ppy.sh/home/account/edit) and apply for the appropriate API authorization:
-
-- **V2 API**: Apply in the "OAuth" section
-- **V1 API**: Apply in the "Legacy API" section
-
-## Step 2: Configure Environment Variables
-
-Create a `.env` file in your project root directory:
-
-```env
-# V2 API Configuration
-CLIENT_ID="your_client_id"
-CLIENT_SECRET="your_client_secret"
-REDIRECT_URI="your_redirect_uri"
-CODE="your_code"  # Required for Authorization Code Grant authentication
-
-# V1 API Configuration
-API_KEY="your_api_key"
-```
-
-## Step 3: Add Dependencies
-
-Add dependencies to your `Cargo.toml`:
+## Install
 
 ```toml
 [dependencies]
 osynic_osuapi = "0.1.11"
-dotenvy = "0.15"  # For reading .env files
-
-# WASM Environment Configuration (Optional)
-# osynic_osuapi = { version = "0.1.11", default-features = false, features = ["v1", "v2", "wasm"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-> **💡 Feature Description**:
->
-> - Default features: `["v1", "v2", "not-wasm"]` (for Native environments)
-> - WASM environment: Disable `not-wasm` and enable `wasm` feature
+For WASM, disable default features and enable the `wasm` transport (the `export` feature adds
+the JavaScript wrapper classes and TypeScript types):
 
-## Usage Examples
+```toml
+[dependencies]
+osynic_osuapi = { version = "0.1.11", default-features = false, features = ["v1", "v2", "wasm", "export"] }
+```
 
-### Example 1: V2 API - CCG Authentication and User Information
+The npm package `@osynicite/osynic-osuapi` is built from the nested `wasm/` crate. See
+[WASM usage](#wasm-usage) and the [WASM README](wasm/README_EN.md).
 
-Use Client Credentials Grant authentication to get peppy's user information:
+## Rust usage
 
-```rust
-// examples/peppy.rs - Run cargo run --example peppy to see the effect
+Create a `.env` file in your project root (do not commit it):
+
+```env
+CLIENT_ID="your_client_id"
+CLIENT_SECRET="your_client_secret"
+API_KEY="your_v1_api_key"
+```
+
+### V2: client credentials and a user lookup
+
+```rust,no_run
+// Same flow as examples/peppy.rs.
 use osynic_osuapi::error::Result;
 use osynic_osuapi::v2::client::request::client::OsynicOsuApiV2Client;
 use osynic_osuapi::v2::interface::oauth::IOauth;
 use osynic_osuapi::v2::interface::users::IUsers;
 
-// You can also import all client and interface modules by prelude
-// use osynic_osuapi::prelude::*;
-
 #[tokio::main]
 async fn main() -> Result<()> {
     dotenvy::dotenv().ok();
-    let client_id = std::env::var("CLIENT_ID").expect("CLIENT_ID not set");
-    let client_secret = std::env::var("CLIENT_SECRET").expect("CLIENT_SECRET not set");
-    
+    let client_id = std::env::var("CLIENT_ID").map_err(|_| "CLIENT_ID is not set")?;
+    let client_secret =
+        std::env::var("CLIENT_SECRET").map_err(|_| "CLIENT_SECRET is not set")?;
+
     let client = OsynicOsuApiV2Client::default();
-    
-    // Get access token
+
+    // Store the token in the client; it is reused by the following call.
     let token = client
         .oauth
         .get_token_without_code(client_id.parse()?, &client_secret)
         .await?;
-    println!("Token: {:?}", token);
+    println!("token_type={} expires_in={}", token.token_type, token.expires_in);
 
-    // Get user information
-    let peppy = client
+    let user = client
         .users
         .get_user_by_username("peppy", None, None)
         .await?;
-    println!("User: {:?}", peppy);
+    println!("id={} username={}", user.id, user.username);
 
     Ok(())
 }
 ```
 
-### Example 2: V1 API - Query Beatmap Information
+### V1: look up a beatmap by hash
 
-Query beatmap details by beatmap hash:
-
-```rust
-// examples/gb.rs - Run cargo run --example gb to see the effect
+```rust,no_run
+// Same flow as examples/gb.rs.
 use osynic_osuapi::error::Result;
 use osynic_osuapi::v1::client::request::client::OsynicOsuApiV1Client;
 use osynic_osuapi::v1::interface::beatmap::IBeatmap;
@@ -172,295 +153,117 @@ use osynic_osuapi::v1::model::beatmap::GetBeatmapsParams;
 #[tokio::main]
 async fn main() -> Result<()> {
     dotenvy::dotenv().ok();
-    let api_key = std::env::var("API_KEY").expect("API_KEY is not set.");
+    let api_key = std::env::var("API_KEY").map_err(|_| "API_KEY is not set")?;
     let client = OsynicOsuApiV1Client::new(api_key);
-    
-    // Query beatmap by hash
+
     let params = GetBeatmapsParams::default()
         .hash("69f77b0dfe67d288c1bf748f91ceb133".to_string());
-
     let beatmaps = client.beatmap.get_beatmaps(params).await?;
-    println!("Beatmaps: {:?}", beatmaps);
+    println!("got {} beatmap(s)", beatmaps.len());
 
     Ok(())
 }
 ```
 
-> **🎯 More Examples**: Check the `examples/` directory for complete examples, or run `cargo run --example example_name` to see actual results.
-
-# 🍕 API Checklist
-
-Examples can be run using `cargo run --example example_name`
-
-## [V1](https://github.com/ppy/osu-api/wiki)
-
-This section is categorized based on the API classes from the [V1 Official Documentation](https://github.com/ppy/osu-api/wiki).
-
-Interface modules can be found in `src/v1/interface`, with corresponding implementations in `src/v1/client/request/api` or `src/v1/client/gloo/api`.
-
-| API              | Support | Note              | Example Name | Module Name   |
-| ---------------- | ------- | ----------------- | ------------ | ------------- |
-| /get_beatmaps    | ✅       | Get beatmaps      | `gb`         | `beatmap`     |
-| /get_user        | ✅       | Get user          | `gu`         | `user`        |
-| /get_user_best   | ✅       | Get user's best   | `gub`        | `user`        |
-| /get_user_recent | ✅       | Get user's recent | `gur`        | `user`        |
-| /get_match       | ✅       | Get match         | `gm`         | `multiplayer` |
-| /get_scores      | ✅       | Get scores        | `gss`        | `scores`      |
-| /get_replay      | ✅       | Get replay        | `gr`         | `replay`      |
-
-## [V2](https://osu.ppy.sh/docs/index.html)
-
-This section is categorized based on the API classes from the [V2 Official Documentation](https://osu.ppy.sh/docs/index.html).
-
-Interface modules can be found in `src/v2/interface`, with corresponding implementations in `src/v2/client/request/api`.
-
-| Category       | Total APIs | Supported        | Notes             | Module Name     |
-| -------------- | ---------- | ---------------- | ----------------- | --------------- |
-| Authentication | 4          | 4 ✅              | OAuth & Auth      | `oauth`         |
-| Beatmaps       | 10         | 10 ✅             | Beatmap API       | `beatmaps`      |
-| Beatmapsets    | 7          | 2 ⚠️403 Forbidden | Beatmapset API    | `beatmapsets`   |
-| Changelog      | 3          | 3 ✅              | Changelog API     | `changelog`     |
-| Chat           | 11         | 0 ❌403 Forbidden | Chat API          | `chat`          |
-| Comments       | 7          | 2 ⚠️403 Forbidden | Comments API      | `comments`      |
-| Events         | 1          | 1 ✅              | Events API        | `events`        |
-| Forum          | 8          | 4 ⚠️403 Forbidden | Forum API         | `forum`         |
-| Home           | 1          | 1 ✅              | Home API          | `search`        |
-| Matches        | 1          | 2 ✅              | Matches API       | `matches`       |
-| Multiplayer    | 4          | 2 ⚠️403 Forbidden | Multiplayer API   | `multiplayer`   |
-| News           | 2          | 2 ✅              | News API          | `news`          |
-| Notifications  | 2          | 0 ❌403 Forbidden | Notifications API | `notifications` |
-| Rankings       | 3          | 3 ✅              | Rankings API      | `rankings`      |
-| Scores         | 1          | 1 ✅              | Scores API        | `scores`        |
-| Users          | 7          | 7 ✅              | Users API         | `users`         |
-| Wiki           | 1          | 1 ✅              | Wiki API          | `wiki`          |
-| Friends        | 2          | 2 ✅              | Friends API       | `friends`       |
-
-### [Authentication](https://osu.ppy.sh/docs/index.html#authentication)
-
-| API                     | Support | Note                                                                                                                                       | Example Name |
-| ----------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| /get_token_with_code    | ✅       | Short for Authorization Code Grant. Requires user browser OAuth authorization to get code for token request. No client_secret needed       | `acg`        |
-| /get_token_without_code | ✅       | Short for Client Credentials Grant. Directly requests token without user authorization. client_secret must be set in environment variables | `ccg`        |
-| /refresh_token          | ✅       | Refresh token using refresh_token obtained with CCG authentication                                                                         | `refresh`    |
-| /revoke_current_token   | ✅       | Revoke current token                                                                                                                       | `revoke`     |
-
-### [Beatmaps](https://osu.ppy.sh/docs/index.html#beatmaps)
-
-| API                     | Support | Note                        | Example Name |
-| ----------------------- | ------- | --------------------------- | ------------ |
-| /get_beatmap_packs      | ✅       | Get beatmap packs           | `bpsg`       |
-| /get_beatmap_pack       | ✅       | Get beatmap pack            | `bpg`        |
-| /lookup_beatmap         | ✅       | Look up beatmap             | `bl`         |
-| /get_beatmap            | ✅       | Get beatmap                 | `bg`         |
-| /get_beatmap_attributes | ✅       | Get beatmap attributes      | `bga`        |
-| /get_beatmaps           | ✅       | Get multiple beatmaps       | `bgs`        |
-| /get_scores             | ✅       | Get beatmap scores          | `bgss`       |
-| /get_solo_scores        | ✅       | Get beatmap scores (Legacy) | `bgssn`      |
-| /get_user_score         | ✅       | Get user score              | `bgus`       |
-| /get_user_scores        | ✅       | Get multiple user scores    | `bguss`      |
-
-### [Beatmapsets](https://osu.ppy.sh/docs/index.html#beatmapsets)
-
-| API                               | Support               | Note                              | Example Name |
-| --------------------------------- | --------------------- | --------------------------------- | ------------ |
-| /get_beatmapset_discussions_posts | 🈳(Unstable return)    | Get beatmapset disscussions posts | `bsdpg`      |
-| /get_beatmapset_discussions_votes | 🈳(Unstable return)    | Get beatmapset disscussions votes | `bsdvg`      |
-| /get_beatmapset_discussions       | 🈳(Unstable return)    | Get beatmapset disscussions       | `bsdg`       |
-| /search                           | ✅                     | Search beatmapsets                | `bss`        |
-| /lookup                           | 🈳(The doc is unclear) | Look up beatmapset                | `bsl`        |
-| /get_beatmapset                   | ✅                     | Get beatmapset                    | `bsg`        |
-| /download                         | ❌                     | Download beatmapset (lazer)       | `bsd`        |
-
-### [Changelog](https://osu.ppy.sh/docs/index.html#changelog)
-
-| API                     | Support | Note               | Example Name |
-| ----------------------- | ------- | ------------------ | ------------ |
-| /get_changelog_build    | ✅       | Get changelog      | `cbg`        |
-| /get_changelog_listing  | ✅       | Get changelog list | `clg`        |
-| /lookup_changelog_build | ✅       | Look up changelog  | `cbl`        |
-
-### [Chat](https://osu.ppy.sh/docs/index.html#chat)
-
-| API                      | Support        | Note                  | Example Name |
-| ------------------------ | -------------- | --------------------- | ------------ |
-| /chat_keepalive          | ❌403 Forbidden | Keep connection alive | `chk`        |
-| /create_new_pm           | ❌403 Forbidden | Create new PM         | `chpc`       |
-| /get_updates             | ❌403 Forbidden | Get updates           | `chug`       |
-| /get_channel_messages    | ❌403 Forbidden | Get channel messages  | `chmg`       |
-| /send_message_to_channel | ❌403 Forbidden | Send message          | `chms`       |
-| /join_channel            | ❌403 Forbidden | Join channel          | `chj`        |
-| /leave_channel           | ❌403 Forbidden | Leave channel         | `chl`        |
-| /mark_channel_as_read    | ❌403 Forbidden | Mark channel as read  | `chmr`       |
-| /get_channel_list        | ❌403 Forbidden | Get channel list      | `chlg`       |
-| /create_channel          | ❌403 Forbidden | Create channel        | `chc`        |
-| /get_channel             | ❌403 Forbidden | Get channel           | `chg`        |
-
-### [Comments](https://osu.ppy.sh/docs/index.html#comments)
-
-| API                  | Support        | Note           | Example Name |
-| -------------------- | -------------- | -------------- | ------------ |
-| /get_comments        | ✅              | Get comments   | `csg`        |
-| /post_comment        | ❌403 Forbidden | Post comment   | `cp`         |
-| /get_comment         | ✅              | Get comment    | `cg`         |
-| /edit_comment        | ❌403 Forbidden | Edit comment   | `ce`         |
-| /delete_comment      | ❌403 Forbidden | Delete comment | `cd`         |
-| /add_comment_vote    | ❌403 Forbidden | Add vote       | `cva`        |
-| /remove_comment_vote | ❌403 Forbidden | Remove vote    | `cvr`        |
-
-### [Events](https://osu.ppy.sh/docs/index.html#events)
-
-| API         | Support | Note       | Example Name |
-| ----------- | ------- | ---------- | ------------ |
-| /get_events | ✅       | Get events | `events`     |
-
-### [Forum](https://osu.ppy.sh/docs/index.html#forum)
-
-| API                  | Support           | Note                | Example Name |
-| -------------------- | ----------------- | ------------------- | ------------ |
-| /reply_topic         | ❌401 Unauthorized | Reply to topic      | `ftr`        |
-| /get_topics_listing  | ✅                 | Get topics list     | `ftlg`       |
-| /create_topic        | ❌401 Unauthorized | Create topic        | `ftc`        |
-| /get_topic_and_posts | ✅                 | Get topic and posts | `ftpg`       |
-| /edit_topic          | ❌403 Forbidden    | Edit topic          | `fte`        |
-| /edit_post           | ❌403 Forbidden    | Edit post           | `fpe`        |
-| /get_forum_listing   | ✅                 | Get forum list      | `flg`        |
-| /get_forum_and_topic | ✅                 | Get forum and topic | `ftg`        |
-
-### [Home](https://osu.ppy.sh/docs/index.html#home)
-
-| API     | Support | Note     | Example Name |
-| ------- | ------- | -------- | ------------ |
-| /search | ✅       | Get home | `search`     |
-
-### [Matches](https://osu.ppy.sh/docs/index.html#matches)
-
-| API                  | Support | Note           | Example Name |
-| -------------------- | ------- | -------------- | ------------ |
-| /get_matches_listing | ✅       | Get match list | `mlg`        |
-| /get_match           | ✅       | Get match      | `mg`         |
-
-### [Multiplayer](https://osu.ppy.sh/docs/index.html#multiplayer)
-
-| API                    | Support        | Note                | Example Name |
-| ---------------------- | -------------- | ------------------- | ------------ |
-| /get_user_high_score   | ❌403 Forbidden | Get user high score | `muhsg`      |
-| /get_scores            | ✅              | Get multiple scores | `mssg`       |
-| /get_score             | ❌403 Forbidden | Get score           | `msg`        |
-| /get_multiplayer_rooms | ✅              | Get rooms           | `mrg`        |
-
-### [News](https://osu.ppy.sh/docs/index.html#news)
-
-| API               | Support | Note          | Example Name |
-| ----------------- | ------- | ------------- | ------------ |
-| /get_news_listing | ✅       | Get news list | `nlg`        |
-| /get_news_post    | ✅       | Get news      | `npg`        |
-
-### [Notifications](https://osu.ppy.sh/docs/index.html#notifications)
-
-| API                         | Support        | Note              | Example Name |
-| --------------------------- | -------------- | ----------------- | ------------ |
-| /get_notifications          | ❌403 Forbidden | Get notifications | `ng`         |
-| /mark_notifications_as_read | ❌403 Forbidden | Mark as read      | `nm`         |
-
-### [Rankings](https://osu.ppy.sh/docs/index.html#rankings)
-
-| API                 | Support | Note               | Example Name |
-| ------------------- | ------- | ------------------ | ------------ |
-| /get_ranking        | ✅       | Get ranking        | `rg`         |
-| /get_kudosu_ranking | ✅       | Get Kudosu ranking | `rkg`        |
-| /get_spotlights     | ✅       | Get spotlights     | `rsg`        |
-
-### [Scores](https://osu.ppy.sh/docs/index.html#scores)
-
-| API         | Support | Note                  | Example Name |
-| ----------- | ------- | --------------------- | ------------ |
-| /get_scores | ✅       | Get up to 1000 scores | `scores`     |
-
-### [Users](https://osu.ppy.sh/docs/index.html#users)
-
-| API                                                | Support | Note                     | Example Name |
-| -------------------------------------------------- | ------- | ------------------------ | ------------ |
-| /get_own_data                                      | ✅       | Get own user info (CCG)  | `me`         |
-| /get_user_kudosu                                   | ✅       | Get user Kudosu          | `ukg`        |
-| /get_user_scores                                   | ✅       | Get user scores          | `ussg`       |
-| /get_user_beatmaps, /get_user_beatmaps_most_played | ✅       | Get user beatmap info    | `ubsg`       |
-| /get_user_recent_activity                          | ✅       | Get user recent activity | `urag`       |
-| /get_user, /get_user_by_username                   | ✅       | Get user info            | `ug`         |
-| /get_users                                         | ✅       | Get multiple users info  | `usg`        |
-
-### [Wiki](https://osu.ppy.sh/docs/index.html#wiki)
-
-| API            | Support | Note          | Example Name |
-| -------------- | ------- | ------------- | ------------ |
-| /get_wiki_page | ✅       | Get Wiki page | `wiki`       |
-
-### [Friends](https://osu.ppy.sh/docs/index.html#get-apiv2friends)
-
-| API                        | Support | Note                                    | Example Name |
-| -------------------------- | ------- | --------------------------------------- | ------------ |
-| /get_friends               | ✅       | Get friends list                        | `fg`         |
-| /get_friends_x_api_version | ✅       | Get friends list (specific API version) | `fgx`        |
-
-# ❤️ Acknowledgements
-
-Originally, this project was intended to directly use the [rosu-v2](https://crates.io/crates/rosu-v2) library, but at that time, I noticed that `rosu-v2` hadn't been updated for several months, and I wasn't very comfortable with its project organization and usage patterns (possibly because `rosu-v2` has a four-year history, with many early Rust code patterns in the library that aren't very convenient to modify directly), so I decided to start from scratch and write my own;
-
-During the development of `osynic_osuapi`, I still referenced the interface design of `rosu-v2` (though not adopted) and some type choices (such as the selection between u64 and u32). Thanks to the authors of [rosu-v2](https://crates.io/crates/rosu-v2)!
-
-The `rosu-v2` project is based on the [MIT License](./licenses/LICENSE-rosu-v2), with the project license located in `licenses/LICENSE-rosu-v2`
-
-# ⚠️ Special Attention
-
-When using this library, the most common issues stem from changes in the official osu! API entity structure:
-
-## Common Issue Types
-
-- **🔄 Entity Structure Changes**: The structure of osu! API may change at any time, but official documentation updates may not be timely
-- **📝 Return Field Changes**: Return fields of some interfaces may change, especially for less frequently used endpoints
-- **❓ Unexpected Null Values**: Some fields may return null under certain conditions, but are not marked as optional in the documentation
-
-## Issue Reporting
-
-If you encounter parsing errors or type mismatches during use, please submit an Issue with the following information:
-
-1. **API endpoint used**
-2. **Request parameters**
-3. **Error message or exception stack trace**
-
-I will handle and update the library as quickly as possible to adapt to API changes. Most models in this library are built based on actual request response results, but there may still be omissions or errors. Your feedback is crucial for improving this library!
-
-# 🤝 Contribution Guidelines
-
-## Project Overview
-
-This library is primarily developed for the Osynic application, but also serves as a complete Rust wrapper for the osu! API.
-
-## Current Status
-
-✅ **Completed**:
-
-- Most V1 and V2 API interfaces (except undocumented interfaces)
-- WASM support for both V1 and V2
-
-⚠️ **In Development**: May have bugs or incomplete features
-
-## How to Contribute
-
-We welcome PRs and Issues! If you find any problems or have suggestions for improvement, please follow these guidelines:
-
-### Code Contribution Standards
-
-- **Coding Standards**: Follow official Rust coding conventions
-- **Testing Requirements**: New features must include test cases
-- **Code Quality**: Run `cargo fmt` and `cargo clippy` before submitting
-- **Documentation Updates**: Update relevant documentation and examples when necessary
-
-### Issue Submission Guidelines
-
-- Describe the specific scenario of the problem
-- Provide reproduction steps and error information
-- Include relevant API endpoints and parameter information
-
-# 📜 License
-
-This project is open source based on the [MIT License](LICENSE), please respect the original author's copyright.
+More examples live in `examples/` (one per endpoint area). They read credentials from
+environment variables and print only summaries. Never paste a real `.env`, access token, or a
+response containing private data into an issue.
+
+## WASM usage
+
+Build the package from this repository first:
+
+```bash
+cd wasm
+wasm-pack build --release --target bundler --out-dir pkg --scope osynicite
+```
+
+The generated package is named `@osynicite/osynic-osuapi` and lands in `wasm/pkg`.
+JavaScript/TypeScript wrappers take the `OToken` returned by OAuth (or built from a stored
+token) and expose the API methods directly on the client object:
+
+```ts
+import { OsynicOsuApiV2GlooClient } from '@osynicite/osynic-osuapi'
+
+const client = new OsynicOsuApiV2GlooClient({
+  access_token: 'YOUR_ACCESS_TOKEN',
+  expires_in: 3600,
+  refresh_token: null,
+  token_type: 'Bearer',
+})
+client.setProxyUrl('https://your-cors-proxy.example/')
+
+const user = await client.getUserByUsername('peppy')
+console.log(user.username, user.id)
+client.free()
+```
+
+A browser cannot call `https://osu.ppy.sh` directly because of CORS; pass the base URL of a
+CORS proxy that forwards to osu! (`setProxyUrl` / the Rust `set_proxy_url` method). The
+client constructor argument, method names and TypeScript types above match the generated
+`wasm/pkg/osynic_osuapi.d.ts`; see [wasm/README_EN.md](wasm/README_EN.md) for the V1 example
+and the authorization-code flow. The example application under `wasm/examples/` consumes the
+locally built `wasm/pkg` through `file:../pkg` and can be built with `npm ci && npm run build`
+after the `wasm-pack` command above.
+
+## Feature flags
+
+| Feature | Enables | Notes |
+| --- | --- | --- |
+| `v1` | API v1 modules | default |
+| `v2` | API v2 modules | default |
+| `not-wasm` | `tokio`, `reqwest` based clients | default; use on native targets |
+| `wasm` | `gloo-net` based clients | browser/WASM transport |
+| `export` | `tsify` derives and `wasm-bindgen` wrapper module | requires `v1`, `v2`, `wasm` |
+
+Enable exactly one transport for a given build (`not-wasm` or `wasm`). Enabling both compiles
+(the CI "all features" job does that), but is not a meaningful runtime configuration.
+
+## Development and verification
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features --locked -- -D warnings
+cargo test --all-features --locked
+cargo test --doc --all-features --locked
+
+# MSRV (rust-version = "1.85.0")
+cargo +1.85.0 test --all-features --locked
+
+# WASM target (install the target once: rustup target add wasm32-unknown-unknown)
+cargo check --manifest-path wasm/Cargo.toml --locked --target wasm32-unknown-unknown
+cargo check --no-default-features --features "v1,v2,wasm,export" --locked --target wasm32-unknown-unknown
+```
+
+Unit tests for query/form builders live next to the code; offline model fixtures are in
+`tests/`. Tests never read `.env`, never contact the network, and never use real profile data.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow and
+[AGENTS.md](AGENTS.md) for the invariants an automated contributor must preserve.
+
+## Known limitations
+
+- **No automatic token management.** `OToken::expires_in` is not compared against a clock;
+  refresh or re-authenticate yourself and call `set_o_token` / `set_api_key` as needed.
+- **No retries, rate limiting, or configurable timeouts.** The underlying HTTP client uses
+  its defaults.
+- **No live integration test suite.** Tests cover pure wire-format and builder logic; some
+  endpoints (especially privileged chat/forum/notification ones) are only type-checked.
+- **API drift.** New or renamed response fields can cause deserialization errors; models
+  reflect the documented response shapes known when they were written.
+- **CORS proxy required for browser WASM.** `set_proxy_url` prepends a URL prefix to every
+  osu! request.
+- **WASM `download` does not return file bytes.** On the gloo transport `download` performs
+  the request and status check but discards the body; the native transport writes
+  `<beatmapset_id>.osz` in the current working directory.
+- **`Scope::Delegrate`** is the Rust and TypeScript variant name for the `delegate` OAuth
+  scope; the spelling is kept for compatibility and serializes/formats as `delegate`.
+- **No performance claims.** There are no benchmarks in the repository; the `reqwest` and
+  `gloo-net` transports are thin wrappers around their respective clients.
+
+## License and acknowledgements
+
+Licensed under the [MIT License](LICENSE).
+
+The interface design and some type choices were inspired by
+[rosu-v2](https://crates.io/crates/rosu-v2); its MIT license text is kept in
+[licenses/LICENSE-rosu-v2](licenses/LICENSE-rosu-v2).
