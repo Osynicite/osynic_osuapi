@@ -19,7 +19,7 @@ WebAssembly (`gloo-net`) transports. It is a community project, not an official 
 | API v2 | Supported | Supported | oauth, beatmaps, beatmapsets, changelog, chat, comments, events, forum, matches, multiplayer, news, notifications, rankings, scores, users, wiki, friends |
 | OAuth | Token / refresh / revoke | Token / refresh / revoke | The token endpoint uses form-urlencoded; prefer exchanging tokens on a server for browser apps |
 | Browser WASM | Not applicable | Supported | Needs a CORS proxy prefix; CI only compiles and type-checks for wasm32 |
-| Command-line tool (read-only) | Supported (native) | Not applicable | `osynic-osuapi-cli`; the published 0.1.12 does not include it yet, see "Command line tool" |
+| Command-line tool (read-only) | Supported (native) | Not applicable | `osynic-osuapi-cli`; see "Command line tool" |
 
 Rust 1.85.0 or newer is required (edition 2024). CI runs fmt, strict Clippy and
 all-features/default-features tests on stable and 1.85.0, and checks that the wasm32 target
@@ -31,7 +31,7 @@ the official shapes known when they were written and may need updates when the A
 
 ```toml
 [dependencies]
-osynic_osuapi = "0.1.12"
+osynic_osuapi = "0.1.13"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -80,18 +80,16 @@ or response with private data, and do not paste them into an Issue.
 
 ## Command line tool
 
-The repository ships a read-only native CLI, `osynic-osuapi-cli`. The published 0.1.12 crate
-on crates.io does **not** include this binary yet; until a release that contains it, install
-from source:
+The repository ships a read-only native CLI, `osynic-osuapi-cli`. Install it from crates.io
+(included from 0.1.13):
 
 ```bash
-cargo install --path . --locked --bin osynic-osuapi-cli
+cargo install osynic_osuapi --locked --bin osynic-osuapi-cli
 osynic-osuapi-cli --help
 ```
 
-Only after such a release can you use
-`cargo install osynic_osuapi --locked --bin osynic-osuapi-cli`. Credentials are read from
-environment variables, never from command-line arguments: the API v2 `user` and `beatmap`
+Or install from source: `cargo install --path . --locked --bin osynic-osuapi-cli`. Credentials
+are read from environment variables, never from command-line arguments: the API v2 `user` and `beatmap`
 commands use `ACCESS_TOKEN`, and the API v1 `user-best` and `user-recent` commands use
 `API_KEY`.
 

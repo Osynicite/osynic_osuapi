@@ -2,12 +2,24 @@
 
 ## [Unreleased]
 
-## [0.1.12] - 2026-12-19
+## [0.1.13] - 2026-12-19
 
 ### Fixed
 
 - 移除 native 请求方法中的 `println!` 调试输出（81 处），库调用不再向 stdout 写日志，
   使 CLI 的 `--json` 单值输出契约在 live 路径同样成立。
+
+### Added
+
+- 新增只读原生命令行工具 `osynic-osuapi-cli`（`user`、`beatmap`、`user-best`、`user-recent`、
+  `interactive`）：`--json` 单个 JSON stdout、`--from-json` 离线响应、`--mode` / `--limit` /
+  `--offset`、退出码 0/1/2、仅 TTY 的交互菜单；`clap` 只在非 wasm32 目标编译。
+  0.1.13 起随 crate 发布，可用 `cargo install osynic_osuapi --locked --bin osynic-osuapi-cli` 安装。
+
+## [0.1.12] - 2026-12-19
+
+### Fixed
+
 - 原生（reqwest）V2 客户端查询参数对齐官方 API：`legacy_only`（原 `legacy`）；
   events / matches / multiplayer / news / scores / beatmap packs 使用 `cursor_string`
   （原 `cursor`）；`includes[]`、`message_formats[]`、`ids[]` 改为重复的多值参数（原为逗号拼接）；
@@ -46,10 +58,6 @@
 
 ### Added
 
-- 新增只读原生命令行工具 `osynic-osuapi-cli`（`user`、`beatmap`、`user-best`、`user-recent`、
-  `interactive`）：`--json` 单个 JSON stdout、`--from-json` 离线响应、`--mode` / `--limit` /
-  `--offset`、退出码 0/1/2、仅 TTY 的交互菜单；`clap` 只在非 wasm32 目标编译。
-  已发布的 0.1.12 不包含此二进制，需从源码 `cargo install --path .` 安装或等待下一人工版本。
 - 新增 crates.io + npm 的人工可控 OIDC 发布流水线：单一 Cargo workspace 版本源、
   `publish.yml` 仅 `workflow_dispatch`、`dry_run` 默认 true、受保护 `release`
   environment、crates.io Trusted Publishing 与 npm provenance；提供默认 dry-run 的

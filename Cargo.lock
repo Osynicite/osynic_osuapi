@@ -737,14 +737,14 @@ checksum = "7c87def4c32ab89d880effc9e097653c8da5d6ef28e6b539d313baaacfbafcbe"
 
 [[package]]
 name = "osynic-osuapi"
-version = "0.1.12"
+version = "0.1.13"
 dependencies = [
  "osynic_osuapi",
 ]
 
 [[package]]
 name = "osynic_osuapi"
-version = "0.1.12"
+version = "0.1.13"
 dependencies = [
  "bitflags",
  "clap",

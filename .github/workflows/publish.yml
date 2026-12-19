@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Stable SemVer already committed in Cargo.toml (for example 0.1.6)"
+        description: "Stable SemVer already committed in Cargo.toml (for example 0.1.13)"
         required: true
         type: string
       dry_run:

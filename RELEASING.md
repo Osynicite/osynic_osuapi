@@ -18,14 +18,14 @@
 版本 PR（Cargo.toml version + CHANGELOG + Cargo.lock）→ CI → 人工合并到 master
                                       │
                                       ▼
-维护者手动运行 “Publish release” workflow：version=0.1.12, dry_run=true
+维护者手动运行 “Publish release” workflow：version=0.1.13, dry_run=true
                                       │
                                       ▼
 preflight：SemVer / 版本一致 / CHANGELOG / 注册表状态 / fmt / clippy / test /
            crate 打包 dry-run / wasm-pack 构建 / npm 包元数据检查
                                       │
                                       ▼
-维护者再次手动运行：version=0.1.12, dry_run=false
+维护者再次手动运行：version=0.1.13, dry_run=false
                                       │
                                       ▼
 publish job 进入 `release` environment → **必须由配置的 Reviewer 批准**
@@ -100,11 +100,11 @@ GitHub Actions OIDC 与短期凭证。`wasm/` 是同一 Cargo workspace 的成�
 
 ## 准备一个版本
 
-1. 从最新的 `master` 新建分支，例如 `release/v0.1.12`。
+1. 从最新的 `master` 新建分支，例如 `release/v0.1.13`。
 2. 在根 `Cargo.toml` 的 `[workspace.package]` 修改唯一版本号；`wasm/Cargo.toml` 通过
    `version.workspace = true` 自动继承，不要在两处手改。
 3. 将 `CHANGELOG.md` 的待发布内容改成带日期的精确版本标题，例如
-   `## [0.1.12] - 2026-12-19`。发布前检查会提取该标题到下一个 `##` 之间的内容作为
+   `## [0.1.13] - 2026-12-19`。发布前检查会提取该标题到下一个 `##` 之间的内容作为
    GitHub Release notes，标题不存在或正文为空会失败。
 4. 更新 README 安装示例中的版本号（如果使用固定版本）。
 5. 运行并提交锁文件变化：
@@ -113,10 +113,10 @@ GitHub Actions OIDC 与短期凭证。`wasm/` 是同一 Cargo workspace 的成�
    cargo check --workspace --all-features
    cargo check --workspace --all-features --locked
    node --test scripts/release-tools.test.mjs
-   node scripts/verify-release.mjs 0.1.12
+   node scripts/verify-release.mjs 0.1.13
    ```
 
-6. 提交版本变更（例如 `chore(release): v0.1.12`），创建 PR，等待 CI 通过后由人合并到
+6. 提交版本变更（例如 `chore(release): v0.1.13`），创建 PR，等待 CI 通过后由人合并到
    `master`。不要在这一步运行发布命令。
 
 只需要维护一个版本源；不要再创建 `wasm/Cargo.lock`，也不要把版本写回 `wasm/Cargo.toml`。
@@ -129,13 +129,13 @@ GitHub Actions OIDC 与短期凭证。`wasm/` 是同一 Cargo workspace 的成�
 
 ```bash
 # 默认只 dry-run：校验、测试、打包检查与 WASM 构建；不会写入 registry / Tag / Release
-node scripts/trigger-release.mjs 0.1.12
+node scripts/trigger-release.mjs 0.1.13
 
 # 真实发布请求：必须显式加 --live；仍会停在 release environment 等待 Reviewer 批准
-node scripts/trigger-release.mjs 0.1.12 --live
+node scripts/trigger-release.mjs 0.1.13 --live
 
 # 可选：提交后等待 workflow 结束（真实发布时可能长时间等待人工审批）
-node scripts/trigger-release.mjs 0.1.12 --live --watch
+node scripts/trigger-release.mjs 0.1.13 --live --watch
 ```
 
 脚本行为：
@@ -152,14 +152,14 @@ node scripts/trigger-release.mjs 0.1.12 --live --watch
 在 GitHub Actions 页面选择 **Publish release** → **Run workflow**：
 
 - Branch：`master`
-- version：`0.1.12`
+- version：`0.1.13`
 - dry_run：保持勾选（`true`）
 
 不使用脚本时，等价 CLI：
 
 ```bash
 gh workflow run publish.yml --repo Osynicite/osynic_osuapi --ref master \
-  -f version=0.1.12 -f dry_run=true
+  -f version=0.1.13 -f dry_run=true
 gh run list --repo Osynicite/osynic_osuapi --workflow publish.yml --limit 5
 ```
 
@@ -175,7 +175,7 @@ dry_run**（`false`）：
 
 ```bash
 gh workflow run publish.yml --repo Osynicite/osynic_osuapi --ref master \
-  -f version=0.1.12 -f dry_run=false
+  -f version=0.1.13 -f dry_run=false
 ```
 
 随后：
@@ -191,10 +191,10 @@ gh workflow run publish.yml --repo Osynicite/osynic_osuapi --ref master \
 ### 发布后检查
 
 ```bash
-cargo info osynic_osuapi@0.1.12
-npm view @osynicite/osynic-osuapi@0.1.12 version dist.integrity dist.attestations
-gh release view v0.1.12 --repo Osynicite/osynic_osuapi
-git ls-remote --tags origin refs/tags/v0.1.12
+cargo info osynic_osuapi@0.1.13
+npm view @osynicite/osynic-osuapi@0.1.13 version dist.integrity dist.attestations
+gh release view v0.1.13 --repo Osynicite/osynic_osuapi
+git ls-remote --tags origin refs/tags/v0.1.13
 ```
 
 并查看 GitHub Actions 最新一次运行：`preflight`、`publish`、`finalize` 都成功，没有
@@ -218,7 +218,7 @@ git ls-remote --tags origin refs/tags/v0.1.12
    `master` 上使用 `--commit <发布时的完整 40 位提交 SHA>`：
 
    ```bash
-   node scripts/trigger-release.mjs 0.1.12 --live --commit <full-40-char-release-commit>
+   node scripts/trigger-release.mjs 0.1.13 --live --commit <full-40-char-release-commit>
    ```
 
    或给 `gh workflow run` 加 `-f release_commit=<sha>`。该提交必须是 `master` 的祖先；workflow
@@ -256,13 +256,13 @@ git ls-remote --tags origin refs/tags/v0.1.12
 
 ```bash
 # 只读查询 crates.io / npm / 远端 Tag 是否已有该版本并输出状态
-node scripts/release-status.mjs 0.1.12
+node scripts/release-status.mjs 0.1.13
 
 # 校验 workspace 与 CHANGELOG 版本，并可选校验生成的 npm package
-node scripts/verify-release.mjs 0.1.12 --npm-package wasm/pkg/package.json
+node scripts/verify-release.mjs 0.1.13 --npm-package wasm/pkg/package.json
 
 # 提取 CHANGELOG 中该版本的正文；可写入文件
-node scripts/release-notes.mjs 0.1.12
+node scripts/release-notes.mjs 0.1.13
 ```
 
 工具仅允许稳定 SemVer（`X.Y.Z`，不含预发布后缀）作为本次自动化流水线的发布版本。要发布
