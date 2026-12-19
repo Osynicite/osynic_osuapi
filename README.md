@@ -19,7 +19,7 @@ WebAssembly（`gloo-net`）两种传输实现。这是社区项目，不是 osu!
 | API v2 | 支持 | 支持 | oauth、beatmaps、beatmapsets、changelog、chat、comments、events、forum、matches、multiplayer、news、notifications、rankings、scores、users、wiki、friends |
 | OAuth | 获取 / 刷新 / 撤销 | 获取 / 刷新 / 撤销 | token 端点使用 form-urlencoded；浏览器场景建议在服务端完成 token 交换 |
 | 浏览器 WASM | 不适用 | 支持 | 需要 CORS 代理前缀；CI 只做 wasm32 编译与类型检查 |
-| 命令行工具（只读） | 支持（native） | 不适用 | `osynic-osuapi-cli`；已发布的 0.1.12 尚未包含，见“命令行工具” |
+| 命令行工具（只读） | 支持（native） | 不适用 | `osynic-osuapi-cli`；见“命令行工具” |
 
 要求 Rust 1.85.0 及以上（edition 2024）。CI 在 stable 与 1.85.0 上运行 fmt、严格 Clippy 和
 all-features/default-features 测试，并对 wasm32 目标做编译检查；没有联网集成测试。部分端点需要
@@ -30,7 +30,7 @@ OAuth scope 或更高的账号权限，未对线上服务实际调用。响应�
 
 ```toml
 [dependencies]
-osynic_osuapi = "0.1.12"
+osynic_osuapi = "0.1.13"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -78,15 +78,14 @@ async fn main() -> Result<()> {
 
 ## 命令行工具
 
-仓库带有只读原生命令行工具 `osynic-osuapi-cli`。crates.io 上已发布的 0.1.12 **还没有包含**
-这个二进制；在包含 CLI 的新版本发布前，请从源码安装：
+仓库带有只读原生命令行工具 `osynic-osuapi-cli`。从 crates.io 安装（0.1.13 起包含）：
 
 ```bash
-cargo install --path . --locked --bin osynic-osuapi-cli
+cargo install osynic_osuapi --locked --bin osynic-osuapi-cli
 osynic-osuapi-cli --help
 ```
 
-新版本发布之后才可以用 `cargo install osynic_osuapi --locked --bin osynic-osuapi-cli`。
+也可以从源码安装：`cargo install --path . --locked --bin osynic-osuapi-cli`。
 凭据只从环境变量读取，不放在命令行参数里：API v2 的 `user`、`beatmap` 用 `ACCESS_TOKEN`，
 API v1 的 `user-best`、`user-recent` 用 `API_KEY`。
 
